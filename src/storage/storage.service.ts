@@ -8,39 +8,52 @@ import sharp from 'sharp';
 export class StorageService {
   private readonly s3Client: S3Client;
   private readonly bucket: string;
+  private readonly endpoint: string;
 
   constructor(private readonly configService: ConfigService) {
-    this.bucket =
+    this.bucket = (
       this.configService.get<string>('STORAGE_BUCKET') ||
       this.configService.get<string>('MINIO_BUCKET') ||
-      'rent-finder';
+      'rent-finder'
+    ).trim();
 
-    const storageEndpoint = this.configService.get<string>('STORAGE_ENDPOINT');
-    const endpoint = storageEndpoint
-      ? storageEndpoint
+    const storageEndpoint = this.configService.get<string>('STORAGE_ENDPOINT')?.trim();
+    let rawEndpoint = storageEndpoint
+      ? storageEndpoint.replace(/\/+$/, '')
       : `http://${this.configService.get('MINIO_ENDPOINT') || 'localhost'}:${this.configService.get('MINIO_PORT') || 9000}`;
 
-    const region =
-      this.configService.get<string>('STORAGE_REGION') || 'us-east-1';
+    // Prevent double bucket in path when forcePathStyle is true
+    if (rawEndpoint.endsWith(`/${this.bucket}`)) {
+      rawEndpoint = rawEndpoint.slice(0, -(this.bucket.length + 1));
+    }
+    this.endpoint = rawEndpoint;
 
-    const accessKeyId =
+    const region = (
+      this.configService.get<string>('STORAGE_REGION') || 'auto'
+    ).trim();
+
+    const accessKeyId = (
       this.configService.get<string>('STORAGE_ACCESS_KEY') ||
       this.configService.get<string>('MINIO_ACCESS_KEY') ||
-      '';
+      ''
+    ).trim();
 
-    const secretAccessKey =
+    const secretAccessKey = (
       this.configService.get<string>('STORAGE_SECRET_KEY') ||
       this.configService.get<string>('MINIO_SECRET_KEY') ||
-      '';
+      ''
+    ).trim();
 
     this.s3Client = new S3Client({
       region,
-      endpoint,
+      endpoint: this.endpoint,
       credentials: {
         accessKeyId,
         secretAccessKey,
       },
       forcePathStyle: true,
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
     });
   }
 
@@ -93,12 +106,14 @@ export class StorageService {
 
       return this.getPublicUrl(fileName);
     } catch (error: any) {
+      const errCode = error?.Code || error?.code || error?.name || 'UnknownError';
+      const httpStatus = error?.$metadata?.httpStatusCode || '';
       console.error(
-        `[StorageService Error] Upload failed for ${fileName} to bucket "${this.bucket}":`,
-        error?.message || error,
+        `[StorageService Error] Upload failed for ${fileName} to bucket "${this.bucket}" (endpoint="${this.endpoint}", code=${errCode}, status=${httpStatus}):`,
+        error,
       );
       throw new InternalServerErrorException(
-        `Storage upload error: ${error?.message || 'Check storage credentials and bucket configuration'}`,
+        `Storage upload error [${errCode}${httpStatus ? `/${httpStatus}` : ''}] (bucket="${this.bucket}", endpoint="${this.endpoint}"): ${error?.message || 'Check storage credentials and bucket configuration'}`,
       );
     }
   }
