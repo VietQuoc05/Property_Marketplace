@@ -38,10 +38,26 @@ export class NotificationService {
     return notification;
   }
 
-  async getMyNotifications(userId: string) {
+  async getMyNotifications(userId: string, filter?: string) {
+    const normalizedFilter = filter?.toUpperCase();
+    const whereClause: any = { userId };
+
+    if (normalizedFilter === 'LISTING') {
+      whereClause.type = {
+        in: [
+          'LISTING_INTEREST',
+          'LISTING_CONTACT_REQUEST',
+          'LISTING_APPROVED',
+          'LISTING_REJECTED',
+        ],
+      };
+    } else if (normalizedFilter === 'UNREAD') {
+      whereClause.isRead = false;
+    }
+
     const [notifications, unreadCount] = await Promise.all([
       this.prisma.notification.findMany({
-        where: { userId },
+        where: whereClause,
         orderBy: { createdAt: 'desc' },
         take: 50,
       }),
@@ -51,7 +67,7 @@ export class NotificationService {
     ]);
 
     // Enrich CONTRACT_INVITATION notifications with real-time invitation status
-    // and LISTING_INTEREST notifications with latest user info (avatar, name)
+    // and LISTING_INTEREST / LISTING_CONTACT_REQUEST notifications with latest user & listing info
     const invitationIds: string[] = [];
     const contractIdsWithoutInvId: string[] = [];
     const interestedUserIds: string[] = [];
@@ -65,11 +81,20 @@ export class NotificationService {
         } else if (d.contractId) {
           contractIdsWithoutInvId.push(d.contractId);
         }
-      } else if (n.type === 'LISTING_INTEREST') {
+      } else if (
+        n.type === 'LISTING_INTEREST' ||
+        n.type === 'LISTING_CONTACT_REQUEST'
+      ) {
         const d = (n.data as any) || {};
-        if (d.interestedUserId) {
-          interestedUserIds.push(d.interestedUserId);
+        const targetUserId = d.requesterId || d.interestedUserId;
+        if (targetUserId) {
+          interestedUserIds.push(targetUserId);
         }
+        if (d.listingId) {
+          listingIds.push(d.listingId);
+        }
+      } else if (n.type === 'LISTING_APPROVED' || n.type === 'LISTING_REJECTED') {
+        const d = (n.data as any) || {};
         if (d.listingId) {
           listingIds.push(d.listingId);
         }
@@ -78,7 +103,10 @@ export class NotificationService {
 
     let invitationsMap = new Map<string, string>();
     let contractToInvMap = new Map<string, { id: string; status: string }>();
-    let usersMap = new Map<string, { fullName: string; avatarUrl: string | null }>();
+    let usersMap = new Map<
+      string,
+      { fullName: string; avatarUrl: string | null; phone: string | null }
+    >();
     let listingsMap = new Map<string, { title: string; imageUrl: string | null }>();
 
     if (invitationIds.length > 0) {
@@ -105,10 +133,14 @@ export class NotificationService {
     if (interestedUserIds.length > 0) {
       const users = await this.prisma.user.findMany({
         where: { id: { in: interestedUserIds } },
-        select: { id: true, fullName: true, avatarUrl: true },
+        select: { id: true, fullName: true, avatarUrl: true, phone: true },
       });
       for (const u of users) {
-        usersMap.set(u.id, { fullName: u.fullName, avatarUrl: u.avatarUrl });
+        usersMap.set(u.id, {
+          fullName: u.fullName,
+          avatarUrl: u.avatarUrl,
+          phone: u.phone,
+        });
       }
     }
 
@@ -120,6 +152,7 @@ export class NotificationService {
           title: true,
           images: {
             select: { imageUrl: true },
+            orderBy: { createdAt: 'asc' },
             take: 1,
           },
         },
@@ -153,18 +186,38 @@ export class NotificationService {
               invitationStatus || data.invitationStatus || 'PENDING',
           },
         };
-      } else if (n.type === 'LISTING_INTEREST') {
+      } else if (
+        n.type === 'LISTING_INTEREST' ||
+        n.type === 'LISTING_CONTACT_REQUEST'
+      ) {
         const data = (n.data as any) || {};
-        const u = data.interestedUserId ? usersMap.get(data.interestedUserId) : null;
+        const targetUserId = data.requesterId || data.interestedUserId;
+        const u = targetUserId ? usersMap.get(targetUserId) : null;
         const l = data.listingId ? listingsMap.get(data.listingId) : null;
+        const resolvedName =
+          u?.fullName ||
+          data.requesterName ||
+          data.interestedUserName ||
+          'Người dùng Homers';
+        const resolvedAvatar =
+          u?.avatarUrl ?? data.requesterAvatar ?? data.interestedUserAvatar ?? null;
+        const resolvedPhone =
+          u?.phone ?? data.requesterPhone ?? data.interestedUserPhone ?? null;
+
         return {
           ...n,
           data: {
             ...data,
             listingTitle: l?.title || data.listingTitle || 'Tin đăng',
             listingImage: l?.imageUrl || data.listingImage || null,
-            interestedUserName: u?.fullName || data.interestedUserName || 'Người dùng Homers',
-            interestedUserAvatar: u?.avatarUrl || data.interestedUserAvatar || null,
+            requesterId: targetUserId,
+            requesterName: resolvedName,
+            requesterAvatar: resolvedAvatar,
+            requesterPhone: resolvedPhone,
+            interestedUserId: targetUserId,
+            interestedUserName: resolvedName,
+            interestedUserAvatar: resolvedAvatar,
+            interestedUserPhone: resolvedPhone,
           },
         };
       }

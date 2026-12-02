@@ -5,6 +5,7 @@ import {
   Post,
   Delete,
   Param,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { NotificationService } from './notification.service';
@@ -17,8 +18,11 @@ export class NotificationController {
   constructor(private readonly notificationService: NotificationService) {}
 
   @Get()
-  getMyNotifications(@CurrentUser() user: { id: string }) {
-    return this.notificationService.getMyNotifications(user.id);
+  getMyNotifications(
+    @CurrentUser() user: { id: string },
+    @Query('filter') filter?: string,
+  ) {
+    return this.notificationService.getMyNotifications(user.id, filter);
   }
 
   @Patch(':id/read')

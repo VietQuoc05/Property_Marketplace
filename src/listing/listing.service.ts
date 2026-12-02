@@ -34,6 +34,7 @@ const listingInclude = Prisma.validator<Prisma.ListingInclude>()({
   _count: {
     select: {
       interests: true,
+      contactRequests: true,
     },
   },
 });

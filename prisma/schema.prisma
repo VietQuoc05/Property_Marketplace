@@ -84,6 +84,7 @@ enum ConversationType {
 enum NotificationType {
   CONTRACT_INVITATION
   LISTING_INTEREST
+  LISTING_CONTACT_REQUEST
   LISTING_APPROVED
   LISTING_REJECTED
 }
@@ -107,6 +108,8 @@ model User {
   listings Listing[]
 
   interestedListings ListingInterest[]
+
+  contactRequests ListingContactRequest[]
 
   landlordContracts Contract[] @relation("LandlordContracts")
 
@@ -248,6 +251,8 @@ model Listing {
 
   interests ListingInterest[]
 
+  contactRequests ListingContactRequest[]
+
   interestScore Int @default(0)
 
   moderation ListingModeration?
@@ -274,6 +279,26 @@ model ListingInterest {
   listingId String
 
   userId String
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([listingId, userId])
+  @@index([listingId])
+  @@index([userId])
+}
+
+model ListingContactRequest {
+  id String @id @default(uuid())
+
+  listingId String
+
+  userId String
+
+  note String?
 
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 

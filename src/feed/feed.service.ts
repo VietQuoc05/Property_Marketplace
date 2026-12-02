@@ -184,6 +184,7 @@ export class FeedService {
       _count: {
         select: {
           interests: true,
+          contactRequests: true,
         },
       },
     };

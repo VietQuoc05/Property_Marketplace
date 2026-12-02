@@ -78,6 +78,32 @@ export class RealtimeService {
     }
   }
 
+  // 2b. Listing Contact Request
+  emitContactRequestUpdated(
+    ownerId: string,
+    data: {
+      listingId: string;
+      contactRequestCount: number;
+      action: 'ADD' | 'REMOVE';
+      user?: any;
+    },
+  ) {
+    try {
+      this.gateway.server
+        .to(`user:${ownerId}`)
+        .emit('listing:contact_request_updated', data);
+      this.gateway.server.emit('listing:contact_request_count_changed', {
+        listingId: data.listingId,
+        contactRequestCount: data.contactRequestCount,
+      });
+      this.gateway.server
+        .to(`listing:${data.listingId}`)
+        .emit('listing:contact_request_updated', data);
+    } catch (err) {
+      this.logger.error('Failed to emit listing:contact_request_updated', err);
+    }
+  }
+
   // 3. Messaging
   emitNewMessage(participantIds: string[], message: any) {
     try {

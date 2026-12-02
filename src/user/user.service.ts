@@ -187,6 +187,12 @@ export class UserService {
             phone: true,
           },
         },
+        _count: {
+          select: {
+            interests: true,
+            contactRequests: true,
+          },
+        },
       },
       orderBy: {
         createdAt: 'desc',
