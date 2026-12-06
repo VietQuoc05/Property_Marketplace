@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+.env.*
+coverage
+test
+.agents
+.claude
+.windsurf
+README.md
