@@ -11,6 +11,10 @@ import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UserService {
+  private static readonly NAME_CHANGE_COOLDOWN_HOURS = 72;
+  private static readonly NAME_CHANGE_COOLDOWN_MS =
+    UserService.NAME_CHANGE_COOLDOWN_HOURS * 60 * 60 * 1000;
+
   constructor(private readonly prisma: PrismaService) {}
 
   async create(createUserDto: CreateUserDto): Promise<User> {
@@ -113,6 +117,126 @@ export class UserService {
         password: true,
       },
     });
+  }
+
+  private computeNameChangeStatus(nameChangedAt: Date | null) {
+    if (!nameChangedAt) {
+      return {
+        canChange: true,
+        cooldownHours: UserService.NAME_CHANGE_COOLDOWN_HOURS,
+        lastChangedAt: null,
+        nextAllowedAt: null,
+        remainingMs: 0,
+        remainingHours: 0,
+        message: 'Bạn đủ điều kiện để đổi tên hiển thị.',
+      };
+    }
+
+    const nextAllowedMs =
+      nameChangedAt.getTime() + UserService.NAME_CHANGE_COOLDOWN_MS;
+    const remainingMs = Math.max(0, nextAllowedMs - Date.now());
+
+    if (remainingMs === 0) {
+      return {
+        canChange: true,
+        cooldownHours: UserService.NAME_CHANGE_COOLDOWN_HOURS,
+        lastChangedAt: nameChangedAt.toISOString(),
+        nextAllowedAt: null,
+        remainingMs: 0,
+        remainingHours: 0,
+        message: 'Bạn đủ điều kiện để đổi tên hiển thị.',
+      };
+    }
+
+    const totalMinutes = Math.ceil(remainingMs / 60_000);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    const remainingText =
+      hours > 0
+        ? minutes > 0
+          ? `${hours} giờ ${minutes} phút`
+          : `${hours} giờ`
+        : `${minutes} phút`;
+
+    return {
+      canChange: false,
+      cooldownHours: UserService.NAME_CHANGE_COOLDOWN_HOURS,
+      lastChangedAt: nameChangedAt.toISOString(),
+      nextAllowedAt: new Date(nextAllowedMs).toISOString(),
+      remainingMs,
+      remainingHours: Math.ceil(remainingMs / 3_600_000),
+      message: `Bạn vừa đổi tên gần đây. Vui lòng chờ thêm ${remainingText} (đủ 72 giờ) mới có thể đổi tên tiếp.`,
+    };
+  }
+
+  async checkNameChangeEligibility(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        fullName: true,
+        nameChangedAt: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Không tìm thấy người dùng');
+    }
+
+    return {
+      fullName: user.fullName,
+      ...this.computeNameChangeStatus(user.nameChangedAt),
+    };
+  }
+
+  async updateFullName(userId: string, fullName: string) {
+    const normalized = fullName.trim().replace(/\s+/g, ' ');
+    if (normalized.length < 2 || normalized.length > 60) {
+      throw new BadRequestException(
+        'Tên hiển thị phải từ 2 đến 60 ký tự.',
+      );
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        fullName: true,
+        nameChangedAt: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Không tìm thấy người dùng');
+    }
+
+    const status = this.computeNameChangeStatus(user.nameChangedAt);
+    if (!status.canChange) {
+      throw new BadRequestException(status.message);
+    }
+
+    if (normalized === user.fullName) {
+      throw new BadRequestException(
+        'Tên mới trùng với tên hiện tại của bạn.',
+      );
+    }
+
+    const now = new Date();
+    const updatedUser = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        fullName: normalized,
+        nameChangedAt: now,
+      },
+      omit: {
+        password: true,
+      },
+    });
+
+    return {
+      user: updatedUser,
+      eligibility: this.computeNameChangeStatus(now),
+    };
   }
 
   async setPhone(id: string, phone: string) {

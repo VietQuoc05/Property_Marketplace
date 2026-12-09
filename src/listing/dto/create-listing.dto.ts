@@ -44,6 +44,7 @@ export class CreateListingDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
+  @Min(0, { message: 'Diện tích không được nhỏ hơn 0' })
   size?: number;
 
   @IsOptional()
@@ -64,13 +65,13 @@ export class CreateListingDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  @Min(0)
+  @Min(0, { message: 'Số phòng vệ sinh không được nhỏ hơn 0' })
   wc?: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  @Min(0)
+  @Min(0, { message: 'Số phòng ngủ không được nhỏ hơn 0' })
   br?: number;
 
   @IsOptional()

@@ -15,6 +15,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 
 import { SetPhoneDto } from './dto/set-phone.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateUserNameDto } from './dto/update-user-name.dto';
 import { UserService } from './user.service';
 import { StorageService } from '../storage/storage.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -36,6 +37,18 @@ export class UserController {
   @UseGuards(JwtAuthGuard)
   me(@CurrentUser() user: any) {
     return this.userService.findById(user.id);
+  }
+
+  @Get('me/name-change-eligibility')
+  @UseGuards(JwtAuthGuard)
+  checkNameChangeEligibility(@CurrentUser() user: any) {
+    return this.userService.checkNameChangeEligibility(user.id);
+  }
+
+  @Patch('me/name')
+  @UseGuards(JwtAuthGuard)
+  updateMyName(@CurrentUser() user: any, @Body() dto: UpdateUserNameDto) {
+    return this.userService.updateFullName(user.id, dto.fullName);
   }
 
   @Get(':id/listings')

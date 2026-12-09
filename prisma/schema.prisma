@@ -97,6 +97,8 @@ model User {
 
   fullName String
 
+  nameChangedAt DateTime?
+
   avatarUrl String?
   bio       String?
   phone     String? @unique
