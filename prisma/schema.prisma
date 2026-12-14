@@ -103,6 +103,9 @@ model User {
   bio       String?
   phone     String? @unique
 
+  hidePhone Boolean @default(false)
+  hideEmail Boolean @default(false)
+
   cityId String?
 
   city City? @relation(fields: [cityId], references: [id])

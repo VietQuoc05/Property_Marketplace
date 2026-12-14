@@ -14,6 +14,7 @@ import { CreateListingDto } from './dto/create-listing.dto';
 import { UpdateListingDto } from './dto/update-listing.dto';
 import { ListingQueryDto } from './dto/listing-query.dto';
 import { sortListingsBySearchPriority } from './utils/listing-search.util';
+import { sanitizeListingCreator } from '../user/utils/user-privacy.util';
 
 const listingInclude = Prisma.validator<Prisma.ListingInclude>()({
   city: true,
@@ -29,6 +30,8 @@ const listingInclude = Prisma.validator<Prisma.ListingInclude>()({
       avatarUrl: true,
       bio: true,
       phone: true,
+      hidePhone: true,
+      hideEmail: true,
     },
   },
   _count: {
@@ -163,7 +166,7 @@ export class ListingService {
     // Enqueue listing for AI content moderation via BullMQ
     await this.moderationService.enqueueModeration(listing.id);
 
-    return listing;
+    return sanitizeListingCreator(listing);
   }
 
   async findAll(query: ListingQueryDto, amenities?: ListingAmenity[]) {
@@ -343,7 +346,7 @@ export class ListingService {
 
       const sorted = sortListingsBySearchPriority(matchingListings, searchKey);
       return {
-        data: sorted.slice(skip, skip + limit),
+        data: sorted.slice(skip, skip + limit).map((item) => sanitizeListingCreator(item)),
         meta: {
           total: totalCount,
           page,
@@ -372,7 +375,7 @@ export class ListingService {
     ]);
 
     return {
-      data,
+      data: data.map((item) => sanitizeListingCreator(item)),
 
       meta: {
         total,
@@ -399,7 +402,7 @@ export class ListingService {
       throw new NotFoundException('Không tìm thấy bài đăng hoặc bài đăng đã bị xóa');
     }
 
-    return listing;
+    return sanitizeListingCreator(listing);
   }
 
   async findMyListings(userId: string) {
@@ -436,13 +439,15 @@ export class ListingService {
       where.status = ListingStatus.PUBLISHED;
     }
 
-    return this.prisma.listing.findMany({
+    const listings = await this.prisma.listing.findMany({
       where,
       include: listingInclude,
       orderBy: {
         createdAt: 'desc',
       },
     });
+
+    return listings.map((item) => sanitizeListingCreator(item));
   }
 
   async addImages(listingId: string, imageUrls: string[]) {
@@ -453,13 +458,15 @@ export class ListingService {
       })),
     });
 
-    return this.prisma.listing.findUnique({
+    const updated = await this.prisma.listing.findUnique({
       where: {
         id: listingId,
       },
 
       include: listingInclude,
     });
+
+    return updated ? sanitizeListingCreator(updated) : updated;
   }
 
   async update(id: string, dto: UpdateListingDto, userId: string) {
@@ -562,9 +569,10 @@ export class ListingService {
       include: listingInclude,
     });
 
-    this.realtimeService.emitListingUpdated(updated);
+    const sanitized = sanitizeListingCreator(updated);
+    this.realtimeService.emitListingUpdated(sanitized);
 
-    return updated;
+    return sanitized;
   }
 
   async remove(id: string, userId: string) {

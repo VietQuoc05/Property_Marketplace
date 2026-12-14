@@ -11,6 +11,7 @@ import { RealtimeService } from '../realtime/realtime.service';
 import { ConversationResponseDto } from './dto/response.dto';
 import { MessageResponseDto } from './dto/response.dto';
 import { DirectMessageResponseDto } from './dto/response.dto';
+import { sanitizePublicUser } from '../user/utils/user-privacy.util';
 
 const messageInclude = {
   sender: {
@@ -19,6 +20,7 @@ const messageInclude = {
       email: true,
       fullName: true,
       avatarUrl: true,
+      hideEmail: true,
     },
   },
   attachments: { select: { url: true } },
@@ -110,7 +112,11 @@ function formatMessageDto(message: any): MessageResponseDto {
     sender: message.sender ? {
       id: message.sender.id,
       fullName: message.sender.fullName,
-      email: message.sender.email,
+      email: message.sender.email
+        ? message.sender.hideEmail
+          ? 'Email đã ẩn'
+          : message.sender.email
+        : null,
       avatarUrl: message.sender.avatarUrl,
     } : null,
   };
@@ -134,6 +140,8 @@ const conversationInclude = Prisma.validator<Prisma.ConversationInclude>()({
           fullName: true,
           phone: true,
           avatarUrl: true,
+          hidePhone: true,
+          hideEmail: true,
         },
       },
     },
@@ -387,16 +395,21 @@ export class ConversationService {
             status: conversation.contract.status,
             landlordId: conversation.contract.landlordId,
           } : null,
-          participants: conversation.participants.map((p) => ({
-            id: p.id,
-            userId: p.user.id,
-            fullName: p.user.fullName,
-            email: p.user.email,
-            phone: p.user.phone,
-            avatarUrl: p.user.avatarUrl,
-            lastReadAt: p.lastReadAt ? p.lastReadAt.toISOString() : null,
-            isArchived: p.isArchived || false,
-          })),
+          participants: conversation.participants.map((p) => {
+            const safeUser = sanitizePublicUser(p.user, userId)!;
+            return {
+              id: p.id,
+              userId: safeUser.id,
+              fullName: safeUser.fullName,
+              email: safeUser.email,
+              phone: safeUser.phone,
+              hidePhone: safeUser.hidePhone,
+              hideEmail: safeUser.hideEmail,
+              avatarUrl: safeUser.avatarUrl,
+              lastReadAt: p.lastReadAt ? p.lastReadAt.toISOString() : null,
+              isArchived: p.isArchived || false,
+            };
+          }),
           isArchived: conversation.participants.find((p) => p.userId === userId)?.isArchived || false,
           lastMessage: lastMsg ? formatMessageDto(lastMsg) : null,
           createdAt: conversation.createdAt.toISOString(),
@@ -478,16 +491,21 @@ export class ConversationService {
         status: conversation.contract.status,
         landlordId: conversation.contract.landlordId,
       } : null,
-      participants: conversation.participants.map((p) => ({
-        id: p.id,
-        userId: p.user.id,
-        fullName: p.user.fullName,
-        email: p.user.email,
-        phone: p.user.phone,
-        avatarUrl: p.user.avatarUrl,
-        lastReadAt: p.lastReadAt ? p.lastReadAt.toISOString() : null,
-        isArchived: p.isArchived || false,
-      })),
+      participants: conversation.participants.map((p) => {
+        const safeUser = sanitizePublicUser(p.user, userId)!;
+        return {
+          id: p.id,
+          userId: safeUser.id,
+          fullName: safeUser.fullName,
+          email: safeUser.email,
+          phone: safeUser.phone,
+          hidePhone: safeUser.hidePhone,
+          hideEmail: safeUser.hideEmail,
+          avatarUrl: safeUser.avatarUrl,
+          lastReadAt: p.lastReadAt ? p.lastReadAt.toISOString() : null,
+          isArchived: p.isArchived || false,
+        };
+      }),
       isArchived: conversation.participants.find((p) => p.userId === userId)?.isArchived || false,
       createdAt: conversation.createdAt.toISOString(),
     };
@@ -635,6 +653,8 @@ export class ConversationService {
                 avatarUrl: true,
                 phone: true,
                 email: true,
+                hidePhone: true,
+                hideEmail: true,
               },
             },
           },
@@ -666,13 +686,16 @@ export class ConversationService {
           role = 'TENANT';
         }
       }
+      const safeUser = sanitizePublicUser(p.user, userId)!;
       return {
         id: p.id,
-        userId: p.user.id,
-        fullName: p.user.fullName,
-        avatarUrl: p.user.avatarUrl,
-        phone: p.user.phone,
-        email: p.user.email,
+        userId: safeUser.id,
+        fullName: safeUser.fullName,
+        avatarUrl: safeUser.avatarUrl,
+        phone: safeUser.phone,
+        email: safeUser.email,
+        hidePhone: safeUser.hidePhone,
+        hideEmail: safeUser.hideEmail,
         role,
         isMe: p.userId === userId,
       };

@@ -7,7 +7,12 @@ import { AuthProvider, ListingStatus, Prisma, User } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
+import { UpdatePrivacySettingsDto } from './dto/update-privacy-settings.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import {
+  sanitizeListingCreator,
+  sanitizePublicUser,
+} from './utils/user-privacy.util';
 
 @Injectable()
 export class UserService {
@@ -24,7 +29,7 @@ export class UserService {
   }
 
   async findAll() {
-    return this.prisma.user.findMany({
+    const users = await this.prisma.user.findMany({
       omit: {
         password: true,
       },
@@ -33,6 +38,8 @@ export class UserService {
         createdAt: 'desc',
       },
     });
+
+    return users.map((user) => sanitizePublicUser(user));
   }
 
   async findById(id: string) {
@@ -41,6 +48,71 @@ export class UserService {
         id,
       },
 
+      omit: {
+        password: true,
+      },
+    });
+  }
+
+  async findPublicById(id: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id,
+      },
+
+      omit: {
+        password: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Không tìm thấy người dùng');
+    }
+
+    return sanitizePublicUser(user);
+  }
+
+  async getPrivacySettings(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        phone: true,
+        email: true,
+        hidePhone: true,
+        hideEmail: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Không tìm thấy người dùng');
+    }
+
+    return {
+      hidePhone: user.hidePhone,
+      hideEmail: user.hideEmail,
+      hasPhone: Boolean(user.phone),
+      hasEmail: Boolean(user.email),
+    };
+  }
+
+  async updatePrivacySettings(
+    userId: string,
+    dto: UpdatePrivacySettingsDto,
+  ) {
+    const data: Prisma.UserUpdateInput = {};
+
+    if (dto.hidePhone !== undefined) {
+      data.hidePhone = dto.hidePhone;
+    }
+
+    if (dto.hideEmail !== undefined) {
+      data.hideEmail = dto.hideEmail;
+    }
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data,
       omit: {
         password: true,
       },
@@ -293,7 +365,7 @@ export class UserService {
       where.status = ListingStatus.PUBLISHED;
     }
 
-    return this.prisma.listing.findMany({
+    const listings = await this.prisma.listing.findMany({
       where,
       include: {
         city: true,
@@ -309,6 +381,8 @@ export class UserService {
             avatarUrl: true,
             bio: true,
             phone: true,
+            hidePhone: true,
+            hideEmail: true,
           },
         },
         _count: {
@@ -322,5 +396,7 @@ export class UserService {
         createdAt: 'desc',
       },
     });
+
+    return listings.map((listing) => sanitizeListingCreator(listing));
   }
 }

@@ -14,6 +14,7 @@ import { ListingStatus } from '@prisma/client';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { SetPhoneDto } from './dto/set-phone.dto';
+import { UpdatePrivacySettingsDto } from './dto/update-privacy-settings.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UpdateUserNameDto } from './dto/update-user-name.dto';
 import { UserService } from './user.service';
@@ -51,6 +52,21 @@ export class UserController {
     return this.userService.updateFullName(user.id, dto.fullName);
   }
 
+  @Get('me/privacy')
+  @UseGuards(JwtAuthGuard)
+  getMyPrivacySettings(@CurrentUser() user: any) {
+    return this.userService.getPrivacySettings(user.id);
+  }
+
+  @Patch('me/privacy')
+  @UseGuards(JwtAuthGuard)
+  updateMyPrivacySettings(
+    @CurrentUser() user: any,
+    @Body() dto: UpdatePrivacySettingsDto,
+  ) {
+    return this.userService.updatePrivacySettings(user.id, dto);
+  }
+
   @Get(':id/listings')
   getUserListings(
     @Param('id') id: string,
@@ -62,7 +78,7 @@ export class UserController {
   @Get(':id')
   @UseGuards(JwtAuthGuard)
   getUserById(@Param('id') id: string) {
-    return this.userService.findById(id);
+    return this.userService.findPublicById(id);
   }
 
   @Patch('me')

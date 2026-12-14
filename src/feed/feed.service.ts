@@ -4,6 +4,7 @@ import { Prisma, ListingAmenity, ListingStatus, ListingSaleType } from '@prisma/
 import { PrismaService } from '../prisma/prisma.service';
 import { FeedQueryDto } from './dto/feed-query.dto';
 import { sortListingsBySearchPriority } from '../listing/utils/listing-search.util';
+import { sanitizeListingCreator } from '../user/utils/user-privacy.util';
 
 @Injectable()
 export class FeedService {
@@ -179,6 +180,8 @@ export class FeedService {
           avatarUrl: true,
           bio: true,
           phone: true,
+          hidePhone: true,
+          hideEmail: true,
         },
       },
       _count: {
@@ -292,7 +295,7 @@ export class FeedService {
     }
 
     return {
-      data,
+      data: data.map((item) => sanitizeListingCreator(item)),
       meta: {
         total,
         page,

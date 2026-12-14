@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN "hidePhone" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "hideEmail" BOOLEAN NOT NULL DEFAULT false;

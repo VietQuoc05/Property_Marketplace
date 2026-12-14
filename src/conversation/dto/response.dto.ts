@@ -77,6 +77,10 @@ export class ParticipantResponseDto {
 
   phone?: string | null;
 
+  hidePhone?: boolean;
+
+  hideEmail?: boolean;
+
   avatarUrl?: string | null;
 
   lastReadAt?: string | null;

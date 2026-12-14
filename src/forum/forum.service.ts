@@ -6,6 +6,7 @@ import {
 import { NeedType, NeedSaleType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateForumPostDto } from './dto/create-forum-post.dto';
+import { sanitizePublicUser } from '../user/utils/user-privacy.util';
 
 interface FindAllForumPostsQuery {
   cityId?: string;
@@ -20,7 +21,7 @@ export class ForumService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: string, dto: CreateForumPostDto) {
-    return this.prisma.forumPost.create({
+    const created = await this.prisma.forumPost.create({
       data: {
         title: dto.title.trim(),
         detail: dto.detail.trim(),
@@ -39,6 +40,8 @@ export class ForumService {
             avatarUrl: true,
             email: true,
             phone: true,
+            hidePhone: true,
+            hideEmail: true,
           },
         },
         city: { select: { id: true, name: true } },
@@ -46,6 +49,11 @@ export class ForumService {
         ward: { select: { id: true, name: true } },
       },
     });
+
+    return {
+      ...created,
+      user: sanitizePublicUser(created.user),
+    };
   }
 
   async findAll(query?: FindAllForumPostsQuery) {
@@ -56,7 +64,7 @@ export class ForumService {
     if (query?.needType) where.needType = query.needType;
     if (query?.needSaleType) where.needSaleType = query.needSaleType;
 
-    return this.prisma.forumPost.findMany({
+    const posts = await this.prisma.forumPost.findMany({
       where,
       orderBy: {
         createdAt: 'desc',
@@ -69,6 +77,8 @@ export class ForumService {
             avatarUrl: true,
             email: true,
             phone: true,
+            hidePhone: true,
+            hideEmail: true,
           },
         },
         city: { select: { id: true, name: true } },
@@ -76,6 +86,11 @@ export class ForumService {
         ward: { select: { id: true, name: true } },
       },
     });
+
+    return posts.map((post) => ({
+      ...post,
+      user: sanitizePublicUser(post.user),
+    }));
   }
 
   async findOne(id: string) {
@@ -89,6 +104,8 @@ export class ForumService {
             avatarUrl: true,
             email: true,
             phone: true,
+            hidePhone: true,
+            hideEmail: true,
           },
         },
         city: { select: { id: true, name: true } },
@@ -101,7 +118,10 @@ export class ForumService {
       throw new NotFoundException('Không tìm thấy bài đăng');
     }
 
-    return post;
+    return {
+      ...post,
+      user: sanitizePublicUser(post.user),
+    };
   }
 
   async remove(id: string, userId: string) {
