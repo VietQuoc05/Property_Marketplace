@@ -112,11 +112,9 @@ function formatMessageDto(message: any): MessageResponseDto {
     sender: message.sender ? {
       id: message.sender.id,
       fullName: message.sender.fullName,
-      email: message.sender.email
-        ? message.sender.hideEmail
-          ? 'Email đã ẩn'
-          : message.sender.email
-        : null,
+      email: message.sender.hideEmail
+        ? null
+        : (message.sender.email ?? null),
       avatarUrl: message.sender.avatarUrl,
     } : null,
   };

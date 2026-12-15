@@ -25,9 +25,7 @@ export function sanitizePublicUser<
         ? maskPhoneNumber(user.phone)
         : user.phone
       : null,
-    email: user.hideEmail
-      ? 'Email đã ẩn'
-      : (user.email ?? null),
+    email: user.hideEmail ? null : (user.email ?? null),
   };
 }
 

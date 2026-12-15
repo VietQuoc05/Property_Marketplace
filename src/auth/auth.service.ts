@@ -114,6 +114,7 @@ export class AuthService {
           email: profile.email,
           fullName: profile.fullName,
           avatarUrl: profile.avatarUrl,
+          hideEmail: true,
         });
       } else if (!user.avatarUrl && profile.avatarUrl) {
         user = await this.userService.update(user.id, {
