@@ -153,9 +153,13 @@ export class ListingService {
         images:
           imageUrls && imageUrls.length > 0
             ? {
-                create: imageUrls.map((imageUrl) => ({
-                  imageUrl,
-                })),
+                create: (() => {
+                  const baseTime = Date.now();
+                  return imageUrls.map((imageUrl, idx) => ({
+                    imageUrl,
+                    createdAt: new Date(baseTime + idx),
+                  }));
+                })(),
               }
             : undefined,
       },
@@ -451,10 +455,12 @@ export class ListingService {
   }
 
   async addImages(listingId: string, imageUrls: string[]) {
+    const baseTime = Date.now();
     await this.prisma.listingImage.createMany({
-      data: imageUrls.map((imageUrl) => ({
+      data: imageUrls.map((imageUrl, idx) => ({
         listingId,
         imageUrl,
+        createdAt: new Date(baseTime + idx),
       })),
     });
 
