@@ -95,10 +95,15 @@ export class AuthService {
       profile.providerAccountId,
     );
 
-    let user: User | null = null;
+    let user: Omit<User, 'password'> | User | null = null;
 
     if (socialAccount) {
       user = socialAccount.user;
+      if (!user.avatarUrl && profile.avatarUrl) {
+        user = await this.userService.update(user.id, {
+          avatarUrl: profile.avatarUrl,
+        });
+      }
     } else {
       if (profile.email) {
         user = await this.userService.findByEmail(profile.email);
@@ -108,6 +113,10 @@ export class AuthService {
         user = await this.userService.create({
           email: profile.email,
           fullName: profile.fullName,
+          avatarUrl: profile.avatarUrl,
+        });
+      } else if (!user.avatarUrl && profile.avatarUrl) {
+        user = await this.userService.update(user.id, {
           avatarUrl: profile.avatarUrl,
         });
       }
