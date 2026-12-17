@@ -10,5 +10,245 @@
   {
     "id": "DN",
     "name": "Đà Nẵng"
+  },
+  {
+    "id": "AN_GIANG",
+    "name": "An Giang"
+  },
+  {
+    "id": "BA_RIA_VUNG_TAU",
+    "name": "Bà Rịa - Vũng Tàu"
+  },
+  {
+    "id": "BAC_LIEU",
+    "name": "Bạc Liêu"
+  },
+  {
+    "id": "BAC_GIANG",
+    "name": "Bắc Giang"
+  },
+  {
+    "id": "BAC_KAN",
+    "name": "Bắc Kạn"
+  },
+  {
+    "id": "BAC_NINH",
+    "name": "Bắc Ninh"
+  },
+  {
+    "id": "BEN_TRE",
+    "name": "Bến Tre"
+  },
+  {
+    "id": "BINH_DUONG",
+    "name": "Bình Dương"
+  },
+  {
+    "id": "BINH_DINH",
+    "name": "Bình Định"
+  },
+  {
+    "id": "BINH_PHUOC",
+    "name": "Bình Phước"
+  },
+  {
+    "id": "BINH_THUAN",
+    "name": "Bình Thuận"
+  },
+  {
+    "id": "CA_MAU",
+    "name": "Cà Mau"
+  },
+  {
+    "id": "CAO_BANG",
+    "name": "Cao Bằng"
+  },
+  {
+    "id": "CAN_THO",
+    "name": "Cần Thơ"
+  },
+  {
+    "id": "DAK_LAK",
+    "name": "Đắk Lắk"
+  },
+  {
+    "id": "DAK_NONG",
+    "name": "Đắk Nông"
+  },
+  {
+    "id": "DIEN_BIEN",
+    "name": "Điện Biên"
+  },
+  {
+    "id": "DONG_NAI",
+    "name": "Đồng Nai"
+  },
+  {
+    "id": "DONG_THAP",
+    "name": "Đồng Tháp"
+  },
+  {
+    "id": "GIA_LAI",
+    "name": "Gia Lai"
+  },
+  {
+    "id": "HA_GIANG",
+    "name": "Hà Giang"
+  },
+  {
+    "id": "HA_NAM",
+    "name": "Hà Nam"
+  },
+  {
+    "id": "HA_TINH",
+    "name": "Hà Tĩnh"
+  },
+  {
+    "id": "HAI_DUONG",
+    "name": "Hải Dương"
+  },
+  {
+    "id": "HAI_PHONG",
+    "name": "Hải Phòng"
+  },
+  {
+    "id": "HAU_GIANG",
+    "name": "Hậu Giang"
+  },
+  {
+    "id": "HOA_BINH",
+    "name": "Hoà Bình"
+  },
+  {
+    "id": "HUE",
+    "name": "Huế"
+  },
+  {
+    "id": "HUNG_YEN",
+    "name": "Hưng Yên"
+  },
+  {
+    "id": "KHANH_HOA",
+    "name": "Khánh Hòa"
+  },
+  {
+    "id": "KIEN_GIANG",
+    "name": "Kiên Giang"
+  },
+  {
+    "id": "KON_TUM",
+    "name": "Kon Tum"
+  },
+  {
+    "id": "LAI_CHAU",
+    "name": "Lai Châu"
+  },
+  {
+    "id": "LANG_SON",
+    "name": "Lạng Sơn"
+  },
+  {
+    "id": "LAO_CAI",
+    "name": "Lào Cai"
+  },
+  {
+    "id": "LAM_DONG",
+    "name": "Lâm Đồng"
+  },
+  {
+    "id": "LONG_AN",
+    "name": "Long An"
+  },
+  {
+    "id": "NAM_DINH",
+    "name": "Nam Định"
+  },
+  {
+    "id": "NGHE_AN",
+    "name": "Nghệ An"
+  },
+  {
+    "id": "NINH_BINH",
+    "name": "Ninh Bình"
+  },
+  {
+    "id": "NINH_THUAN",
+    "name": "Ninh Thuận"
+  },
+  {
+    "id": "PHU_THO",
+    "name": "Phú Thọ"
+  },
+  {
+    "id": "PHU_YEN",
+    "name": "Phú Yên"
+  },
+  {
+    "id": "QUANG_BINH",
+    "name": "Quảng Bình"
+  },
+  {
+    "id": "QUANG_NAM",
+    "name": "Quảng Nam"
+  },
+  {
+    "id": "QUANG_NGAI",
+    "name": "Quảng Ngãi"
+  },
+  {
+    "id": "QUANG_NINH",
+    "name": "Quảng Ninh"
+  },
+  {
+    "id": "QUANG_TRI",
+    "name": "Quảng Trị"
+  },
+  {
+    "id": "SOC_TRANG",
+    "name": "Sóc Trăng"
+  },
+  {
+    "id": "SON_LA",
+    "name": "Sơn La"
+  },
+  {
+    "id": "TAY_NINH",
+    "name": "Tây Ninh"
+  },
+  {
+    "id": "THAI_BINH",
+    "name": "Thái Bình"
+  },
+  {
+    "id": "THAI_NGUYEN",
+    "name": "Thái Nguyên"
+  },
+  {
+    "id": "THANH_HOA",
+    "name": "Thanh Hóa"
+  },
+  {
+    "id": "TIEN_GIANG",
+    "name": "Tiền Giang"
+  },
+  {
+    "id": "TRA_VINH",
+    "name": "Trà Vinh"
+  },
+  {
+    "id": "TUYEN_QUANG",
+    "name": "Tuyên Quang"
+  },
+  {
+    "id": "VINH_LONG",
+    "name": "Vĩnh Long"
+  },
+  {
+    "id": "VINH_PHUC",
+    "name": "Vĩnh Phúc"
+  },
+  {
+    "id": "YEN_BAI",
+    "name": "Yên Bái"
   }
 ]

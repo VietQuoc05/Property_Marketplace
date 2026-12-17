@@ -23,11 +23,14 @@ async function main() {
     data: { wardId: 'HCM_GO_VAP_P14' },
   });
 
-  // Insert all new wards
-  await prisma.ward.createMany({
-    data: wards,
-    skipDuplicates: true,
-  });
+  // Insert all new wards in safe batches
+  const WARD_CHUNK_SIZE = 2000;
+  for (let i = 0; i < wards.length; i += WARD_CHUNK_SIZE) {
+    await prisma.ward.createMany({
+      data: wards.slice(i, i + WARD_CHUNK_SIZE),
+      skipDuplicates: true,
+    });
+  }
 
   // Remove obsolete wards that are no longer in wards.json and not referenced by listings
   const currentWardIds = new Set(wards.map((w) => w.id));

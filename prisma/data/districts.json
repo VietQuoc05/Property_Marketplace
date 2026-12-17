@@ -298,5 +298,3185 @@
     "id": "DN_HOANG_SA",
     "name": "Hoàng Sa",
     "cityId": "DN"
+  },
+  {
+    "id": "HA_GIANG_HA_GIANG",
+    "name": "Hà Giang",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "HA_GIANG_DONG_VAN",
+    "name": "Đồng Văn",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "HA_GIANG_MEO_VAC",
+    "name": "Mèo Vạc",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "HA_GIANG_YEN_MINH",
+    "name": "Yên Minh",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "HA_GIANG_QUAN_BA",
+    "name": "Quản Bạ",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "HA_GIANG_VI_XUYEN",
+    "name": "Vị Xuyên",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "HA_GIANG_BAC_ME",
+    "name": "Bắc Mê",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "HA_GIANG_HOANG_SU_PHI",
+    "name": "Hoàng Su Phì",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "HA_GIANG_XIN_MAN",
+    "name": "Xín Mần",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "HA_GIANG_BAC_QUANG",
+    "name": "Bắc Quang",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "HA_GIANG_QUANG_BINH",
+    "name": "Quang Bình",
+    "cityId": "HA_GIANG"
+  },
+  {
+    "id": "CAO_BANG_CAO_BANG",
+    "name": "Cao Bằng",
+    "cityId": "CAO_BANG"
+  },
+  {
+    "id": "CAO_BANG_BAO_LAM",
+    "name": "Bảo Lâm",
+    "cityId": "CAO_BANG"
+  },
+  {
+    "id": "CAO_BANG_BAO_LAC",
+    "name": "Bảo Lạc",
+    "cityId": "CAO_BANG"
+  },
+  {
+    "id": "CAO_BANG_HA_QUANG",
+    "name": "Hà Quảng",
+    "cityId": "CAO_BANG"
+  },
+  {
+    "id": "CAO_BANG_TRUNG_KHANH",
+    "name": "Trùng Khánh",
+    "cityId": "CAO_BANG"
+  },
+  {
+    "id": "CAO_BANG_HA_LANG",
+    "name": "Hạ Lang",
+    "cityId": "CAO_BANG"
+  },
+  {
+    "id": "CAO_BANG_QUANG_HOA",
+    "name": "Quảng Hòa",
+    "cityId": "CAO_BANG"
+  },
+  {
+    "id": "CAO_BANG_HOA_AN",
+    "name": "Hoà An",
+    "cityId": "CAO_BANG"
+  },
+  {
+    "id": "CAO_BANG_NGUYEN_BINH",
+    "name": "Nguyên Bình",
+    "cityId": "CAO_BANG"
+  },
+  {
+    "id": "CAO_BANG_THACH_AN",
+    "name": "Thạch An",
+    "cityId": "CAO_BANG"
+  },
+  {
+    "id": "BAC_KAN_BAC_KAN",
+    "name": "Bắc Kạn",
+    "cityId": "BAC_KAN"
+  },
+  {
+    "id": "BAC_KAN_PAC_NAM",
+    "name": "Pác Nặm",
+    "cityId": "BAC_KAN"
+  },
+  {
+    "id": "BAC_KAN_BA_BE",
+    "name": "Ba Bể",
+    "cityId": "BAC_KAN"
+  },
+  {
+    "id": "BAC_KAN_NGAN_SON",
+    "name": "Ngân Sơn",
+    "cityId": "BAC_KAN"
+  },
+  {
+    "id": "BAC_KAN_BACH_THONG",
+    "name": "Bạch Thông",
+    "cityId": "BAC_KAN"
+  },
+  {
+    "id": "BAC_KAN_CHO_DON",
+    "name": "Chợ Đồn",
+    "cityId": "BAC_KAN"
+  },
+  {
+    "id": "BAC_KAN_CHO_MOI",
+    "name": "Chợ Mới",
+    "cityId": "BAC_KAN"
+  },
+  {
+    "id": "BAC_KAN_NA_RI",
+    "name": "Na Rì",
+    "cityId": "BAC_KAN"
+  },
+  {
+    "id": "TUYEN_QUANG_TUYEN_QUANG",
+    "name": "Tuyên Quang",
+    "cityId": "TUYEN_QUANG"
+  },
+  {
+    "id": "TUYEN_QUANG_LAM_BINH",
+    "name": "Lâm Bình",
+    "cityId": "TUYEN_QUANG"
+  },
+  {
+    "id": "TUYEN_QUANG_NA_HANG",
+    "name": "Na Hang",
+    "cityId": "TUYEN_QUANG"
+  },
+  {
+    "id": "TUYEN_QUANG_CHIEM_HOA",
+    "name": "Chiêm Hóa",
+    "cityId": "TUYEN_QUANG"
+  },
+  {
+    "id": "TUYEN_QUANG_HAM_YEN",
+    "name": "Hàm Yên",
+    "cityId": "TUYEN_QUANG"
+  },
+  {
+    "id": "TUYEN_QUANG_YEN_SON",
+    "name": "Yên Sơn",
+    "cityId": "TUYEN_QUANG"
+  },
+  {
+    "id": "TUYEN_QUANG_SON_DUONG",
+    "name": "Sơn Dương",
+    "cityId": "TUYEN_QUANG"
+  },
+  {
+    "id": "LAO_CAI_LAO_CAI",
+    "name": "Lào Cai",
+    "cityId": "LAO_CAI"
+  },
+  {
+    "id": "LAO_CAI_BAT_XAT",
+    "name": "Bát Xát",
+    "cityId": "LAO_CAI"
+  },
+  {
+    "id": "LAO_CAI_MUONG_KHUONG",
+    "name": "Mường Khương",
+    "cityId": "LAO_CAI"
+  },
+  {
+    "id": "LAO_CAI_SI_MA_CAI",
+    "name": "Si Ma Cai",
+    "cityId": "LAO_CAI"
+  },
+  {
+    "id": "LAO_CAI_BAC_HA",
+    "name": "Bắc Hà",
+    "cityId": "LAO_CAI"
+  },
+  {
+    "id": "LAO_CAI_BAO_THANG",
+    "name": "Bảo Thắng",
+    "cityId": "LAO_CAI"
+  },
+  {
+    "id": "LAO_CAI_BAO_YEN",
+    "name": "Bảo Yên",
+    "cityId": "LAO_CAI"
+  },
+  {
+    "id": "LAO_CAI_SA_PA",
+    "name": "Sa Pa",
+    "cityId": "LAO_CAI"
+  },
+  {
+    "id": "LAO_CAI_VAN_BAN",
+    "name": "Văn Bàn",
+    "cityId": "LAO_CAI"
+  },
+  {
+    "id": "DIEN_BIEN_DIEN_BIEN_PHU",
+    "name": "Điện Biên Phủ",
+    "cityId": "DIEN_BIEN"
+  },
+  {
+    "id": "DIEN_BIEN_MUONG_LAY",
+    "name": "Mường Lay",
+    "cityId": "DIEN_BIEN"
+  },
+  {
+    "id": "DIEN_BIEN_MUONG_NHE",
+    "name": "Mường Nhé",
+    "cityId": "DIEN_BIEN"
+  },
+  {
+    "id": "DIEN_BIEN_MUONG_CHA",
+    "name": "Mường Chà",
+    "cityId": "DIEN_BIEN"
+  },
+  {
+    "id": "DIEN_BIEN_TUA_CHUA",
+    "name": "Tủa Chùa",
+    "cityId": "DIEN_BIEN"
+  },
+  {
+    "id": "DIEN_BIEN_TUAN_GIAO",
+    "name": "Tuần Giáo",
+    "cityId": "DIEN_BIEN"
+  },
+  {
+    "id": "DIEN_BIEN_DIEN_BIEN",
+    "name": "Điện Biên",
+    "cityId": "DIEN_BIEN"
+  },
+  {
+    "id": "DIEN_BIEN_DIEN_BIEN_DONG",
+    "name": "Điện Biên Đông",
+    "cityId": "DIEN_BIEN"
+  },
+  {
+    "id": "DIEN_BIEN_MUONG_ANG",
+    "name": "Mường Ảng",
+    "cityId": "DIEN_BIEN"
+  },
+  {
+    "id": "DIEN_BIEN_NAM_PO",
+    "name": "Nậm Pồ",
+    "cityId": "DIEN_BIEN"
+  },
+  {
+    "id": "LAI_CHAU_LAI_CHAU",
+    "name": "Lai Châu",
+    "cityId": "LAI_CHAU"
+  },
+  {
+    "id": "LAI_CHAU_TAM_DUONG",
+    "name": "Tam Đường",
+    "cityId": "LAI_CHAU"
+  },
+  {
+    "id": "LAI_CHAU_MUONG_TE",
+    "name": "Mường Tè",
+    "cityId": "LAI_CHAU"
+  },
+  {
+    "id": "LAI_CHAU_SIN_HO",
+    "name": "Sìn Hồ",
+    "cityId": "LAI_CHAU"
+  },
+  {
+    "id": "LAI_CHAU_PHONG_THO",
+    "name": "Phong Thổ",
+    "cityId": "LAI_CHAU"
+  },
+  {
+    "id": "LAI_CHAU_THAN_UYEN",
+    "name": "Than Uyên",
+    "cityId": "LAI_CHAU"
+  },
+  {
+    "id": "LAI_CHAU_TAN_UYEN",
+    "name": "Tân Uyên",
+    "cityId": "LAI_CHAU"
+  },
+  {
+    "id": "LAI_CHAU_NAM_NHUN",
+    "name": "Nậm Nhùn",
+    "cityId": "LAI_CHAU"
+  },
+  {
+    "id": "SON_LA_SON_LA",
+    "name": "Sơn La",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_QUYNH_NHAI",
+    "name": "Quỳnh Nhai",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_THUAN_CHAU",
+    "name": "Thuận Châu",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_MUONG_LA",
+    "name": "Mường La",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_BAC_YEN",
+    "name": "Bắc Yên",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_PHU_YEN",
+    "name": "Phù Yên",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_MOC_CHAU",
+    "name": "Mộc Châu",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_YEN_CHAU",
+    "name": "Yên Châu",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_MAI_SON",
+    "name": "Mai Sơn",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_SONG_MA",
+    "name": "Sông Mã",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_SOP_COP",
+    "name": "Sốp Cộp",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "SON_LA_VAN_HO",
+    "name": "Vân Hồ",
+    "cityId": "SON_LA"
+  },
+  {
+    "id": "YEN_BAI_YEN_BAI",
+    "name": "Yên Bái",
+    "cityId": "YEN_BAI"
+  },
+  {
+    "id": "YEN_BAI_NGHIA_LO",
+    "name": "Nghĩa Lộ",
+    "cityId": "YEN_BAI"
+  },
+  {
+    "id": "YEN_BAI_LUC_YEN",
+    "name": "Lục Yên",
+    "cityId": "YEN_BAI"
+  },
+  {
+    "id": "YEN_BAI_VAN_YEN",
+    "name": "Văn Yên",
+    "cityId": "YEN_BAI"
+  },
+  {
+    "id": "YEN_BAI_MU_CANG_CHAI",
+    "name": "Mù Căng Chải",
+    "cityId": "YEN_BAI"
+  },
+  {
+    "id": "YEN_BAI_TRAN_YEN",
+    "name": "Trấn Yên",
+    "cityId": "YEN_BAI"
+  },
+  {
+    "id": "YEN_BAI_TRAM_TAU",
+    "name": "Trạm Tấu",
+    "cityId": "YEN_BAI"
+  },
+  {
+    "id": "YEN_BAI_VAN_CHAN",
+    "name": "Văn Chấn",
+    "cityId": "YEN_BAI"
+  },
+  {
+    "id": "YEN_BAI_YEN_BINH",
+    "name": "Yên Bình",
+    "cityId": "YEN_BAI"
+  },
+  {
+    "id": "HOA_BINH_HOA_BINH",
+    "name": "Hòa Bình",
+    "cityId": "HOA_BINH"
+  },
+  {
+    "id": "HOA_BINH_DA_BAC",
+    "name": "Đà Bắc",
+    "cityId": "HOA_BINH"
+  },
+  {
+    "id": "HOA_BINH_LUONG_SON",
+    "name": "Lương Sơn",
+    "cityId": "HOA_BINH"
+  },
+  {
+    "id": "HOA_BINH_KIM_BOI",
+    "name": "Kim Bôi",
+    "cityId": "HOA_BINH"
+  },
+  {
+    "id": "HOA_BINH_CAO_PHONG",
+    "name": "Cao Phong",
+    "cityId": "HOA_BINH"
+  },
+  {
+    "id": "HOA_BINH_TAN_LAC",
+    "name": "Tân Lạc",
+    "cityId": "HOA_BINH"
+  },
+  {
+    "id": "HOA_BINH_MAI_CHAU",
+    "name": "Mai Châu",
+    "cityId": "HOA_BINH"
+  },
+  {
+    "id": "HOA_BINH_LAC_SON",
+    "name": "Lạc Sơn",
+    "cityId": "HOA_BINH"
+  },
+  {
+    "id": "HOA_BINH_YEN_THUY",
+    "name": "Yên Thủy",
+    "cityId": "HOA_BINH"
+  },
+  {
+    "id": "HOA_BINH_LAC_THUY",
+    "name": "Lạc Thủy",
+    "cityId": "HOA_BINH"
+  },
+  {
+    "id": "THAI_NGUYEN_THAI_NGUYEN",
+    "name": "Thái Nguyên",
+    "cityId": "THAI_NGUYEN"
+  },
+  {
+    "id": "THAI_NGUYEN_SONG_CONG",
+    "name": "Sông Công",
+    "cityId": "THAI_NGUYEN"
+  },
+  {
+    "id": "THAI_NGUYEN_DINH_HOA",
+    "name": "Định Hóa",
+    "cityId": "THAI_NGUYEN"
+  },
+  {
+    "id": "THAI_NGUYEN_PHU_LUONG",
+    "name": "Phú Lương",
+    "cityId": "THAI_NGUYEN"
+  },
+  {
+    "id": "THAI_NGUYEN_DONG_HY",
+    "name": "Đồng Hỷ",
+    "cityId": "THAI_NGUYEN"
+  },
+  {
+    "id": "THAI_NGUYEN_VO_NHAI",
+    "name": "Võ Nhai",
+    "cityId": "THAI_NGUYEN"
+  },
+  {
+    "id": "THAI_NGUYEN_DAI_TU",
+    "name": "Đại Từ",
+    "cityId": "THAI_NGUYEN"
+  },
+  {
+    "id": "THAI_NGUYEN_PHO_YEN",
+    "name": "Phổ Yên",
+    "cityId": "THAI_NGUYEN"
+  },
+  {
+    "id": "THAI_NGUYEN_PHU_BINH",
+    "name": "Phú Bình",
+    "cityId": "THAI_NGUYEN"
+  },
+  {
+    "id": "LANG_SON_LANG_SON",
+    "name": "Lạng Sơn",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "LANG_SON_TRANG_DINH",
+    "name": "Tràng Định",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "LANG_SON_BINH_GIA",
+    "name": "Bình Gia",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "LANG_SON_VAN_LANG",
+    "name": "Văn Lãng",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "LANG_SON_CAO_LOC",
+    "name": "Cao Lộc",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "LANG_SON_VAN_QUAN",
+    "name": "Văn Quan",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "LANG_SON_BAC_SON",
+    "name": "Bắc Sơn",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "LANG_SON_HUU_LUNG",
+    "name": "Hữu Lũng",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "LANG_SON_CHI_LANG",
+    "name": "Chi Lăng",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "LANG_SON_LOC_BINH",
+    "name": "Lộc Bình",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "LANG_SON_DINH_LAP",
+    "name": "Đình Lập",
+    "cityId": "LANG_SON"
+  },
+  {
+    "id": "QUANG_NINH_HA_LONG",
+    "name": "Hạ Long",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_MONG_CAI",
+    "name": "Móng Cái",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_CAM_PHA",
+    "name": "Cẩm Phả",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_UONG_BI",
+    "name": "Uông Bí",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_BINH_LIEU",
+    "name": "Bình Liêu",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_TIEN_YEN",
+    "name": "Tiên Yên",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_DAM_HA",
+    "name": "Đầm Hà",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_HAI_HA",
+    "name": "Hải Hà",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_BA_CHE",
+    "name": "Ba Chẽ",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_VAN_DON",
+    "name": "Vân Đồn",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_DONG_TRIEU",
+    "name": "Đông Triều",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_QUANG_YEN",
+    "name": "Quảng Yên",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "QUANG_NINH_CO_TO",
+    "name": "Cô Tô",
+    "cityId": "QUANG_NINH"
+  },
+  {
+    "id": "BAC_GIANG_BAC_GIANG",
+    "name": "Bắc Giang",
+    "cityId": "BAC_GIANG"
+  },
+  {
+    "id": "BAC_GIANG_YEN_THE",
+    "name": "Yên Thế",
+    "cityId": "BAC_GIANG"
+  },
+  {
+    "id": "BAC_GIANG_TAN_YEN",
+    "name": "Tân Yên",
+    "cityId": "BAC_GIANG"
+  },
+  {
+    "id": "BAC_GIANG_LANG_GIANG",
+    "name": "Lạng Giang",
+    "cityId": "BAC_GIANG"
+  },
+  {
+    "id": "BAC_GIANG_LUC_NAM",
+    "name": "Lục Nam",
+    "cityId": "BAC_GIANG"
+  },
+  {
+    "id": "BAC_GIANG_LUC_NGAN",
+    "name": "Lục Ngạn",
+    "cityId": "BAC_GIANG"
+  },
+  {
+    "id": "BAC_GIANG_SON_DONG",
+    "name": "Sơn Động",
+    "cityId": "BAC_GIANG"
+  },
+  {
+    "id": "BAC_GIANG_VIET_YEN",
+    "name": "Việt Yên",
+    "cityId": "BAC_GIANG"
+  },
+  {
+    "id": "BAC_GIANG_HIEP_HOA",
+    "name": "Hiệp Hòa",
+    "cityId": "BAC_GIANG"
+  },
+  {
+    "id": "BAC_GIANG_CHU",
+    "name": "Chũ",
+    "cityId": "BAC_GIANG"
+  },
+  {
+    "id": "PHU_THO_VIET_TRI",
+    "name": "Việt Trì",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_PHU_THO",
+    "name": "Phú Thọ",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_DOAN_HUNG",
+    "name": "Đoan Hùng",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_HA_HOA",
+    "name": "Hạ Hoà",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_THANH_BA",
+    "name": "Thanh Ba",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_PHU_NINH",
+    "name": "Phù Ninh",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_YEN_LAP",
+    "name": "Yên Lập",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_CAM_KHE",
+    "name": "Cẩm Khê",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_TAM_NONG",
+    "name": "Tam Nông",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_LAM_THAO",
+    "name": "Lâm Thao",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_THANH_SON",
+    "name": "Thanh Sơn",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_THANH_THUY",
+    "name": "Thanh Thuỷ",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "PHU_THO_TAN_SON",
+    "name": "Tân Sơn",
+    "cityId": "PHU_THO"
+  },
+  {
+    "id": "VINH_PHUC_VINH_YEN",
+    "name": "Vĩnh Yên",
+    "cityId": "VINH_PHUC"
+  },
+  {
+    "id": "VINH_PHUC_PHUC_YEN",
+    "name": "Phúc Yên",
+    "cityId": "VINH_PHUC"
+  },
+  {
+    "id": "VINH_PHUC_LAP_THACH",
+    "name": "Lập Thạch",
+    "cityId": "VINH_PHUC"
+  },
+  {
+    "id": "VINH_PHUC_TAM_DUONG",
+    "name": "Tam Dương",
+    "cityId": "VINH_PHUC"
+  },
+  {
+    "id": "VINH_PHUC_TAM_DAO",
+    "name": "Tam Đảo",
+    "cityId": "VINH_PHUC"
+  },
+  {
+    "id": "VINH_PHUC_BINH_XUYEN",
+    "name": "Bình Xuyên",
+    "cityId": "VINH_PHUC"
+  },
+  {
+    "id": "VINH_PHUC_YEN_LAC",
+    "name": "Yên Lạc",
+    "cityId": "VINH_PHUC"
+  },
+  {
+    "id": "VINH_PHUC_VINH_TUONG",
+    "name": "Vĩnh Tường",
+    "cityId": "VINH_PHUC"
+  },
+  {
+    "id": "VINH_PHUC_SONG_LO",
+    "name": "Sông Lô",
+    "cityId": "VINH_PHUC"
+  },
+  {
+    "id": "BAC_NINH_BAC_NINH",
+    "name": "Bắc Ninh",
+    "cityId": "BAC_NINH"
+  },
+  {
+    "id": "BAC_NINH_YEN_PHONG",
+    "name": "Yên Phong",
+    "cityId": "BAC_NINH"
+  },
+  {
+    "id": "BAC_NINH_QUE_VO",
+    "name": "Quế Võ",
+    "cityId": "BAC_NINH"
+  },
+  {
+    "id": "BAC_NINH_TIEN_DU",
+    "name": "Tiên Du",
+    "cityId": "BAC_NINH"
+  },
+  {
+    "id": "BAC_NINH_TU_SON",
+    "name": "Từ Sơn",
+    "cityId": "BAC_NINH"
+  },
+  {
+    "id": "BAC_NINH_THUAN_THANH",
+    "name": "Thuận Thành",
+    "cityId": "BAC_NINH"
+  },
+  {
+    "id": "BAC_NINH_GIA_BINH",
+    "name": "Gia Bình",
+    "cityId": "BAC_NINH"
+  },
+  {
+    "id": "BAC_NINH_LUONG_TAI",
+    "name": "Lương Tài",
+    "cityId": "BAC_NINH"
+  },
+  {
+    "id": "HAI_DUONG_HAI_DUONG",
+    "name": "Hải Dương",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_CHI_LINH",
+    "name": "Chí Linh",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_NAM_SACH",
+    "name": "Nam Sách",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_KINH_MON",
+    "name": "Kinh Môn",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_KIM_THANH",
+    "name": "Kim Thành",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_THANH_HA",
+    "name": "Thanh Hà",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_CAM_GIANG",
+    "name": "Cẩm Giàng",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_BINH_GIANG",
+    "name": "Bình Giang",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_GIA_LOC",
+    "name": "Gia Lộc",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_TU_KY",
+    "name": "Tứ Kỳ",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_NINH_GIANG",
+    "name": "Ninh Giang",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_DUONG_THANH_MIEN",
+    "name": "Thanh Miện",
+    "cityId": "HAI_DUONG"
+  },
+  {
+    "id": "HAI_PHONG_HONG_BANG",
+    "name": "Hồng Bàng",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_NGO_QUYEN",
+    "name": "Ngô Quyền",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_LE_CHAN",
+    "name": "Lê Chân",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_HAI_AN",
+    "name": "Hải An",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_KIEN_AN",
+    "name": "Kiến An",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_DO_SON",
+    "name": "Đồ Sơn",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_DUONG_KINH",
+    "name": "Dương Kinh",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_THUY_NGUYEN",
+    "name": "Thuỷ Nguyên",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_AN_DUONG",
+    "name": "An Dương",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_AN_LAO",
+    "name": "An Lão",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_KIEN_THUY",
+    "name": "Kiến Thuỵ",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_TIEN_LANG",
+    "name": "Tiên Lãng",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_VINH_BAO",
+    "name": "Vĩnh Bảo",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_CAT_HAI",
+    "name": "Cát Hải",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HAI_PHONG_BACH_LONG_VI",
+    "name": "Bạch Long Vĩ",
+    "cityId": "HAI_PHONG"
+  },
+  {
+    "id": "HUNG_YEN_HUNG_YEN",
+    "name": "Hưng Yên",
+    "cityId": "HUNG_YEN"
+  },
+  {
+    "id": "HUNG_YEN_VAN_LAM",
+    "name": "Văn Lâm",
+    "cityId": "HUNG_YEN"
+  },
+  {
+    "id": "HUNG_YEN_VAN_GIANG",
+    "name": "Văn Giang",
+    "cityId": "HUNG_YEN"
+  },
+  {
+    "id": "HUNG_YEN_YEN_MY",
+    "name": "Yên Mỹ",
+    "cityId": "HUNG_YEN"
+  },
+  {
+    "id": "HUNG_YEN_MY_HAO",
+    "name": "Mỹ Hào",
+    "cityId": "HUNG_YEN"
+  },
+  {
+    "id": "HUNG_YEN_AN_THI",
+    "name": "Ân Thi",
+    "cityId": "HUNG_YEN"
+  },
+  {
+    "id": "HUNG_YEN_KHOAI_CHAU",
+    "name": "Khoái Châu",
+    "cityId": "HUNG_YEN"
+  },
+  {
+    "id": "HUNG_YEN_KIM_DONG",
+    "name": "Kim Động",
+    "cityId": "HUNG_YEN"
+  },
+  {
+    "id": "HUNG_YEN_TIEN_LU",
+    "name": "Tiên Lữ",
+    "cityId": "HUNG_YEN"
+  },
+  {
+    "id": "HUNG_YEN_PHU_CU",
+    "name": "Phù Cừ",
+    "cityId": "HUNG_YEN"
+  },
+  {
+    "id": "THAI_BINH_THAI_BINH",
+    "name": "Thái Bình",
+    "cityId": "THAI_BINH"
+  },
+  {
+    "id": "THAI_BINH_QUYNH_PHU",
+    "name": "Quỳnh Phụ",
+    "cityId": "THAI_BINH"
+  },
+  {
+    "id": "THAI_BINH_HUNG_HA",
+    "name": "Hưng Hà",
+    "cityId": "THAI_BINH"
+  },
+  {
+    "id": "THAI_BINH_DONG_HUNG",
+    "name": "Đông Hưng",
+    "cityId": "THAI_BINH"
+  },
+  {
+    "id": "THAI_BINH_THAI_THUY",
+    "name": "Thái Thụy",
+    "cityId": "THAI_BINH"
+  },
+  {
+    "id": "THAI_BINH_TIEN_HAI",
+    "name": "Tiền Hải",
+    "cityId": "THAI_BINH"
+  },
+  {
+    "id": "THAI_BINH_KIEN_XUONG",
+    "name": "Kiến Xương",
+    "cityId": "THAI_BINH"
+  },
+  {
+    "id": "THAI_BINH_VU_THU",
+    "name": "Vũ Thư",
+    "cityId": "THAI_BINH"
+  },
+  {
+    "id": "HA_NAM_PHU_LY",
+    "name": "Phủ Lý",
+    "cityId": "HA_NAM"
+  },
+  {
+    "id": "HA_NAM_DUY_TIEN",
+    "name": "Duy Tiên",
+    "cityId": "HA_NAM"
+  },
+  {
+    "id": "HA_NAM_KIM_BANG",
+    "name": "Kim Bảng",
+    "cityId": "HA_NAM"
+  },
+  {
+    "id": "HA_NAM_THANH_LIEM",
+    "name": "Thanh Liêm",
+    "cityId": "HA_NAM"
+  },
+  {
+    "id": "HA_NAM_BINH_LUC",
+    "name": "Bình Lục",
+    "cityId": "HA_NAM"
+  },
+  {
+    "id": "HA_NAM_LY_NHAN",
+    "name": "Lý Nhân",
+    "cityId": "HA_NAM"
+  },
+  {
+    "id": "NAM_DINH_NAM_DINH",
+    "name": "Nam Định",
+    "cityId": "NAM_DINH"
+  },
+  {
+    "id": "NAM_DINH_VU_BAN",
+    "name": "Vụ Bản",
+    "cityId": "NAM_DINH"
+  },
+  {
+    "id": "NAM_DINH_Y_YEN",
+    "name": "Ý Yên",
+    "cityId": "NAM_DINH"
+  },
+  {
+    "id": "NAM_DINH_NGHIA_HUNG",
+    "name": "Nghĩa Hưng",
+    "cityId": "NAM_DINH"
+  },
+  {
+    "id": "NAM_DINH_NAM_TRUC",
+    "name": "Nam Trực",
+    "cityId": "NAM_DINH"
+  },
+  {
+    "id": "NAM_DINH_TRUC_NINH",
+    "name": "Trực Ninh",
+    "cityId": "NAM_DINH"
+  },
+  {
+    "id": "NAM_DINH_XUAN_TRUONG",
+    "name": "Xuân Trường",
+    "cityId": "NAM_DINH"
+  },
+  {
+    "id": "NAM_DINH_GIAO_THUY",
+    "name": "Giao Thủy",
+    "cityId": "NAM_DINH"
+  },
+  {
+    "id": "NAM_DINH_HAI_HAU",
+    "name": "Hải Hậu",
+    "cityId": "NAM_DINH"
+  },
+  {
+    "id": "NINH_BINH_TAM_DIEP",
+    "name": "Tam Điệp",
+    "cityId": "NINH_BINH"
+  },
+  {
+    "id": "NINH_BINH_NHO_QUAN",
+    "name": "Nho Quan",
+    "cityId": "NINH_BINH"
+  },
+  {
+    "id": "NINH_BINH_GIA_VIEN",
+    "name": "Gia Viễn",
+    "cityId": "NINH_BINH"
+  },
+  {
+    "id": "NINH_BINH_HOA_LU",
+    "name": "Hoa Lư",
+    "cityId": "NINH_BINH"
+  },
+  {
+    "id": "NINH_BINH_YEN_KHANH",
+    "name": "Yên Khánh",
+    "cityId": "NINH_BINH"
+  },
+  {
+    "id": "NINH_BINH_KIM_SON",
+    "name": "Kim Sơn",
+    "cityId": "NINH_BINH"
+  },
+  {
+    "id": "NINH_BINH_YEN_MO",
+    "name": "Yên Mô",
+    "cityId": "NINH_BINH"
+  },
+  {
+    "id": "THANH_HOA_THANH_HOA",
+    "name": "Thanh Hóa",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_BIM_SON",
+    "name": "Bỉm Sơn",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_SAM_SON",
+    "name": "Sầm Sơn",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_MUONG_LAT",
+    "name": "Mường Lát",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_QUAN_HOA",
+    "name": "Quan Hóa",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_BA_THUOC",
+    "name": "Bá Thước",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_QUAN_SON",
+    "name": "Quan Sơn",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_LANG_CHANH",
+    "name": "Lang Chánh",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_NGOC_LAC",
+    "name": "Ngọc Lặc",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_CAM_THUY",
+    "name": "Cẩm Thủy",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_THACH_THANH",
+    "name": "Thạch Thành",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_HA_TRUNG",
+    "name": "Hà Trung",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_VINH_LOC",
+    "name": "Vĩnh Lộc",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_YEN_DINH",
+    "name": "Yên Định",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_THO_XUAN",
+    "name": "Thọ Xuân",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_THUONG_XUAN",
+    "name": "Thường Xuân",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_TRIEU_SON",
+    "name": "Triệu Sơn",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_THIEU_HOA",
+    "name": "Thiệu Hóa",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_HOANG_HOA",
+    "name": "Hoằng Hóa",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_HAU_LOC",
+    "name": "Hậu Lộc",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_NGA_SON",
+    "name": "Nga Sơn",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_NHU_XUAN",
+    "name": "Như Xuân",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_NHU_THANH",
+    "name": "Như Thanh",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_NONG_CONG",
+    "name": "Nông Cống",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_QUANG_XUONG",
+    "name": "Quảng Xương",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "THANH_HOA_NGHI_SON",
+    "name": "Nghi Sơn",
+    "cityId": "THANH_HOA"
+  },
+  {
+    "id": "NGHE_AN_VINH",
+    "name": "Vinh",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_THAI_HOA",
+    "name": "Thái Hoà",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_QUE_PHONG",
+    "name": "Quế Phong",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_QUY_CHAU",
+    "name": "Quỳ Châu",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_KY_SON",
+    "name": "Kỳ Sơn",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_TUONG_DUONG",
+    "name": "Tương Dương",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_NGHIA_DAN",
+    "name": "Nghĩa Đàn",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_QUY_HOP",
+    "name": "Quỳ Hợp",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_QUYNH_LUU",
+    "name": "Quỳnh Lưu",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_CON_CUONG",
+    "name": "Con Cuông",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_TAN_KY",
+    "name": "Tân Kỳ",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_ANH_SON",
+    "name": "Anh Sơn",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_DIEN_CHAU",
+    "name": "Diễn Châu",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_YEN_THANH",
+    "name": "Yên Thành",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_DO_LUONG",
+    "name": "Đô Lương",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_THANH_CHUONG",
+    "name": "Thanh Chương",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_NGHI_LOC",
+    "name": "Nghi Lộc",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_NAM_DAN",
+    "name": "Nam Đàn",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_HUNG_NGUYEN",
+    "name": "Hưng Nguyên",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "NGHE_AN_HOANG_MAI",
+    "name": "Hoàng Mai",
+    "cityId": "NGHE_AN"
+  },
+  {
+    "id": "HA_TINH_HA_TINH",
+    "name": "Hà Tĩnh",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_HONG_LINH",
+    "name": "Hồng Lĩnh",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_HUONG_SON",
+    "name": "Hương Sơn",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_DUC_THO",
+    "name": "Đức Thọ",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_VU_QUANG",
+    "name": "Vũ Quang",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_NGHI_XUAN",
+    "name": "Nghi Xuân",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_CAN_LOC",
+    "name": "Can Lộc",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_HUONG_KHE",
+    "name": "Hương Khê",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_THACH_HA",
+    "name": "Thạch Hà",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_CAM_XUYEN",
+    "name": "Cẩm Xuyên",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_HUYEN_KY_ANH",
+    "name": "Huyện Kỳ Anh",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "HA_TINH_THI_XA_KY_ANH",
+    "name": "Thị xã Kỳ Anh",
+    "cityId": "HA_TINH"
+  },
+  {
+    "id": "QUANG_BINH_DONG_HOI",
+    "name": "Đồng Hới",
+    "cityId": "QUANG_BINH"
+  },
+  {
+    "id": "QUANG_BINH_MINH_HOA",
+    "name": "Minh Hóa",
+    "cityId": "QUANG_BINH"
+  },
+  {
+    "id": "QUANG_BINH_TUYEN_HOA",
+    "name": "Tuyên Hóa",
+    "cityId": "QUANG_BINH"
+  },
+  {
+    "id": "QUANG_BINH_QUANG_TRACH",
+    "name": "Quảng Trạch",
+    "cityId": "QUANG_BINH"
+  },
+  {
+    "id": "QUANG_BINH_BO_TRACH",
+    "name": "Bố Trạch",
+    "cityId": "QUANG_BINH"
+  },
+  {
+    "id": "QUANG_BINH_QUANG_NINH",
+    "name": "Quảng Ninh",
+    "cityId": "QUANG_BINH"
+  },
+  {
+    "id": "QUANG_BINH_LE_THUY",
+    "name": "Lệ Thủy",
+    "cityId": "QUANG_BINH"
+  },
+  {
+    "id": "QUANG_BINH_BA_DON",
+    "name": "Ba Đồn",
+    "cityId": "QUANG_BINH"
+  },
+  {
+    "id": "QUANG_TRI_DONG_HA",
+    "name": "Đông Hà",
+    "cityId": "QUANG_TRI"
+  },
+  {
+    "id": "QUANG_TRI_QUANG_TRI",
+    "name": "Quảng Trị",
+    "cityId": "QUANG_TRI"
+  },
+  {
+    "id": "QUANG_TRI_VINH_LINH",
+    "name": "Vĩnh Linh",
+    "cityId": "QUANG_TRI"
+  },
+  {
+    "id": "QUANG_TRI_HUONG_HOA",
+    "name": "Hướng Hóa",
+    "cityId": "QUANG_TRI"
+  },
+  {
+    "id": "QUANG_TRI_GIO_LINH",
+    "name": "Gio Linh",
+    "cityId": "QUANG_TRI"
+  },
+  {
+    "id": "QUANG_TRI_DA_KRONG",
+    "name": "Đa Krông",
+    "cityId": "QUANG_TRI"
+  },
+  {
+    "id": "QUANG_TRI_CAM_LO",
+    "name": "Cam Lộ",
+    "cityId": "QUANG_TRI"
+  },
+  {
+    "id": "QUANG_TRI_TRIEU_PHONG",
+    "name": "Triệu Phong",
+    "cityId": "QUANG_TRI"
+  },
+  {
+    "id": "QUANG_TRI_HAI_LANG",
+    "name": "Hải Lăng",
+    "cityId": "QUANG_TRI"
+  },
+  {
+    "id": "QUANG_TRI_CON_CO",
+    "name": "Cồn Cỏ",
+    "cityId": "QUANG_TRI"
+  },
+  {
+    "id": "HUE_THUAN_HOA",
+    "name": "Thuận Hóa",
+    "cityId": "HUE"
+  },
+  {
+    "id": "HUE_PHU_XUAN",
+    "name": "Phú Xuân",
+    "cityId": "HUE"
+  },
+  {
+    "id": "HUE_PHONG_DIEN",
+    "name": "Phong Điền",
+    "cityId": "HUE"
+  },
+  {
+    "id": "HUE_QUANG_DIEN",
+    "name": "Quảng Điền",
+    "cityId": "HUE"
+  },
+  {
+    "id": "HUE_PHU_VANG",
+    "name": "Phú Vang",
+    "cityId": "HUE"
+  },
+  {
+    "id": "HUE_HUONG_THUY",
+    "name": "Hương Thủy",
+    "cityId": "HUE"
+  },
+  {
+    "id": "HUE_HUONG_TRA",
+    "name": "Hương Trà",
+    "cityId": "HUE"
+  },
+  {
+    "id": "HUE_A_LUOI",
+    "name": "A Lưới",
+    "cityId": "HUE"
+  },
+  {
+    "id": "HUE_PHU_LOC",
+    "name": "Phú Lộc",
+    "cityId": "HUE"
+  },
+  {
+    "id": "QUANG_NAM_TAM_KY",
+    "name": "Tam Kỳ",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_HOI_AN",
+    "name": "Hội An",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_TAY_GIANG",
+    "name": "Tây Giang",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_DONG_GIANG",
+    "name": "Đông Giang",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_DAI_LOC",
+    "name": "Đại Lộc",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_DIEN_BAN",
+    "name": "Điện Bàn",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_DUY_XUYEN",
+    "name": "Duy Xuyên",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_QUE_SON",
+    "name": "Quế Sơn",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_NAM_GIANG",
+    "name": "Nam Giang",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_PHUOC_SON",
+    "name": "Phước Sơn",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_HIEP_DUC",
+    "name": "Hiệp Đức",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_THANG_BINH",
+    "name": "Thăng Bình",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_TIEN_PHUOC",
+    "name": "Tiên Phước",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_BAC_TRA_MY",
+    "name": "Bắc Trà My",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_NAM_TRA_MY",
+    "name": "Nam Trà My",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_NUI_THANH",
+    "name": "Núi Thành",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NAM_PHU_NINH",
+    "name": "Phú Ninh",
+    "cityId": "QUANG_NAM"
+  },
+  {
+    "id": "QUANG_NGAI_QUANG_NGAI",
+    "name": "Quảng Ngãi",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_BINH_SON",
+    "name": "Bình Sơn",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_TRA_BONG",
+    "name": "Trà Bồng",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_SON_TINH",
+    "name": "Sơn Tịnh",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_TU_NGHIA",
+    "name": "Tư Nghĩa",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_SON_HA",
+    "name": "Sơn Hà",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_SON_TAY",
+    "name": "Sơn Tây",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_MINH_LONG",
+    "name": "Minh Long",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_NGHIA_HANH",
+    "name": "Nghĩa Hành",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_MO_DUC",
+    "name": "Mộ Đức",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_DUC_PHO",
+    "name": "Đức Phổ",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_BA_TO",
+    "name": "Ba Tơ",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "QUANG_NGAI_LY_SON",
+    "name": "Lý Sơn",
+    "cityId": "QUANG_NGAI"
+  },
+  {
+    "id": "BINH_DINH_QUY_NHON",
+    "name": "Quy Nhơn",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "BINH_DINH_AN_LAO",
+    "name": "An Lão",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "BINH_DINH_HOAI_NHON",
+    "name": "Hoài Nhơn",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "BINH_DINH_HOAI_AN",
+    "name": "Hoài Ân",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "BINH_DINH_PHU_MY",
+    "name": "Phù Mỹ",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "BINH_DINH_VINH_THANH",
+    "name": "Vĩnh Thạnh",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "BINH_DINH_TAY_SON",
+    "name": "Tây Sơn",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "BINH_DINH_PHU_CAT",
+    "name": "Phù Cát",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "BINH_DINH_AN_NHON",
+    "name": "An Nhơn",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "BINH_DINH_TUY_PHUOC",
+    "name": "Tuy Phước",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "BINH_DINH_VAN_CANH",
+    "name": "Vân Canh",
+    "cityId": "BINH_DINH"
+  },
+  {
+    "id": "PHU_YEN_TUY_HOA",
+    "name": "Tuy Hoà",
+    "cityId": "PHU_YEN"
+  },
+  {
+    "id": "PHU_YEN_SONG_CAU",
+    "name": "Sông Cầu",
+    "cityId": "PHU_YEN"
+  },
+  {
+    "id": "PHU_YEN_DONG_XUAN",
+    "name": "Đồng Xuân",
+    "cityId": "PHU_YEN"
+  },
+  {
+    "id": "PHU_YEN_TUY_AN",
+    "name": "Tuy An",
+    "cityId": "PHU_YEN"
+  },
+  {
+    "id": "PHU_YEN_SON_HOA",
+    "name": "Sơn Hòa",
+    "cityId": "PHU_YEN"
+  },
+  {
+    "id": "PHU_YEN_SONG_HINH",
+    "name": "Sông Hinh",
+    "cityId": "PHU_YEN"
+  },
+  {
+    "id": "PHU_YEN_TAY_HOA",
+    "name": "Tây Hoà",
+    "cityId": "PHU_YEN"
+  },
+  {
+    "id": "PHU_YEN_PHU_HOA",
+    "name": "Phú Hoà",
+    "cityId": "PHU_YEN"
+  },
+  {
+    "id": "PHU_YEN_DONG_HOA",
+    "name": "Đông Hòa",
+    "cityId": "PHU_YEN"
+  },
+  {
+    "id": "KHANH_HOA_NHA_TRANG",
+    "name": "Nha Trang",
+    "cityId": "KHANH_HOA"
+  },
+  {
+    "id": "KHANH_HOA_CAM_RANH",
+    "name": "Cam Ranh",
+    "cityId": "KHANH_HOA"
+  },
+  {
+    "id": "KHANH_HOA_CAM_LAM",
+    "name": "Cam Lâm",
+    "cityId": "KHANH_HOA"
+  },
+  {
+    "id": "KHANH_HOA_VAN_NINH",
+    "name": "Vạn Ninh",
+    "cityId": "KHANH_HOA"
+  },
+  {
+    "id": "KHANH_HOA_NINH_HOA",
+    "name": "Ninh Hòa",
+    "cityId": "KHANH_HOA"
+  },
+  {
+    "id": "KHANH_HOA_KHANH_VINH",
+    "name": "Khánh Vĩnh",
+    "cityId": "KHANH_HOA"
+  },
+  {
+    "id": "KHANH_HOA_DIEN_KHANH",
+    "name": "Diên Khánh",
+    "cityId": "KHANH_HOA"
+  },
+  {
+    "id": "KHANH_HOA_KHANH_SON",
+    "name": "Khánh Sơn",
+    "cityId": "KHANH_HOA"
+  },
+  {
+    "id": "KHANH_HOA_TRUONG_SA",
+    "name": "Trường Sa",
+    "cityId": "KHANH_HOA"
+  },
+  {
+    "id": "NINH_THUAN_PHAN_RANG_THAP_CHAM",
+    "name": "Phan Rang - Tháp Chàm",
+    "cityId": "NINH_THUAN"
+  },
+  {
+    "id": "NINH_THUAN_BAC_AI",
+    "name": "Bác Ái",
+    "cityId": "NINH_THUAN"
+  },
+  {
+    "id": "NINH_THUAN_NINH_SON",
+    "name": "Ninh Sơn",
+    "cityId": "NINH_THUAN"
+  },
+  {
+    "id": "NINH_THUAN_NINH_HAI",
+    "name": "Ninh Hải",
+    "cityId": "NINH_THUAN"
+  },
+  {
+    "id": "NINH_THUAN_NINH_PHUOC",
+    "name": "Ninh Phước",
+    "cityId": "NINH_THUAN"
+  },
+  {
+    "id": "NINH_THUAN_THUAN_BAC",
+    "name": "Thuận Bắc",
+    "cityId": "NINH_THUAN"
+  },
+  {
+    "id": "NINH_THUAN_THUAN_NAM",
+    "name": "Thuận Nam",
+    "cityId": "NINH_THUAN"
+  },
+  {
+    "id": "BINH_THUAN_PHAN_THIET",
+    "name": "Phan Thiết",
+    "cityId": "BINH_THUAN"
+  },
+  {
+    "id": "BINH_THUAN_LA_GI",
+    "name": "La Gi",
+    "cityId": "BINH_THUAN"
+  },
+  {
+    "id": "BINH_THUAN_TUY_PHONG",
+    "name": "Tuy Phong",
+    "cityId": "BINH_THUAN"
+  },
+  {
+    "id": "BINH_THUAN_BAC_BINH",
+    "name": "Bắc Bình",
+    "cityId": "BINH_THUAN"
+  },
+  {
+    "id": "BINH_THUAN_HAM_THUAN_BAC",
+    "name": "Hàm Thuận Bắc",
+    "cityId": "BINH_THUAN"
+  },
+  {
+    "id": "BINH_THUAN_HAM_THUAN_NAM",
+    "name": "Hàm Thuận Nam",
+    "cityId": "BINH_THUAN"
+  },
+  {
+    "id": "BINH_THUAN_TANH_LINH",
+    "name": "Tánh Linh",
+    "cityId": "BINH_THUAN"
+  },
+  {
+    "id": "BINH_THUAN_DUC_LINH",
+    "name": "Đức Linh",
+    "cityId": "BINH_THUAN"
+  },
+  {
+    "id": "BINH_THUAN_HAM_TAN",
+    "name": "Hàm Tân",
+    "cityId": "BINH_THUAN"
+  },
+  {
+    "id": "BINH_THUAN_PHU_QUI",
+    "name": "Phú Quí",
+    "cityId": "BINH_THUAN"
+  },
+  {
+    "id": "KON_TUM_KON_TUM",
+    "name": "Kon Tum",
+    "cityId": "KON_TUM"
+  },
+  {
+    "id": "KON_TUM_DAK_GLEI",
+    "name": "Đắk Glei",
+    "cityId": "KON_TUM"
+  },
+  {
+    "id": "KON_TUM_NGOC_HOI",
+    "name": "Ngọc Hồi",
+    "cityId": "KON_TUM"
+  },
+  {
+    "id": "KON_TUM_DAK_TO",
+    "name": "Đắk Tô",
+    "cityId": "KON_TUM"
+  },
+  {
+    "id": "KON_TUM_KON_PLONG",
+    "name": "Kon Plông",
+    "cityId": "KON_TUM"
+  },
+  {
+    "id": "KON_TUM_KON_RAY",
+    "name": "Kon Rẫy",
+    "cityId": "KON_TUM"
+  },
+  {
+    "id": "KON_TUM_DAK_HA",
+    "name": "Đắk Hà",
+    "cityId": "KON_TUM"
+  },
+  {
+    "id": "KON_TUM_SA_THAY",
+    "name": "Sa Thầy",
+    "cityId": "KON_TUM"
+  },
+  {
+    "id": "KON_TUM_TU_MO_RONG",
+    "name": "Tu Mơ Rông",
+    "cityId": "KON_TUM"
+  },
+  {
+    "id": "KON_TUM_IA_H_DRAI",
+    "name": "Ia H' Drai",
+    "cityId": "KON_TUM"
+  },
+  {
+    "id": "GIA_LAI_PLEIKU",
+    "name": "Pleiku",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_AN_KHE",
+    "name": "An Khê",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_AYUN_PA",
+    "name": "Ayun Pa",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_KBANG",
+    "name": "KBang",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_DAK_DOA",
+    "name": "Đăk Đoa",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_CHU_PAH",
+    "name": "Chư Păh",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_IA_GRAI",
+    "name": "Ia Grai",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_MANG_YANG",
+    "name": "Mang Yang",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_KONG_CHRO",
+    "name": "Kông Chro",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_DUC_CO",
+    "name": "Đức Cơ",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_CHU_PRONG",
+    "name": "Chư Prông",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_CHU_SE",
+    "name": "Chư Sê",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_DAK_PO",
+    "name": "Đăk Pơ",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_IA_PA",
+    "name": "Ia Pa",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_KRONG_PA",
+    "name": "Krông Pa",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_PHU_THIEN",
+    "name": "Phú Thiện",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "GIA_LAI_CHU_PUH",
+    "name": "Chư Pưh",
+    "cityId": "GIA_LAI"
+  },
+  {
+    "id": "DAK_LAK_BUON_MA_THUOT",
+    "name": "Buôn Ma Thuột",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_BUON_HO",
+    "name": "Buôn Hồ",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_EA_H_LEO",
+    "name": "Ea H'leo",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_EA_SUP",
+    "name": "Ea Súp",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_BUON_DON",
+    "name": "Buôn Đôn",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_CU_M_GAR",
+    "name": "Cư M'gar",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_KRONG_BUK",
+    "name": "Krông Búk",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_KRONG_NANG",
+    "name": "Krông Năng",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_EA_KAR",
+    "name": "Ea Kar",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_M_DRAK",
+    "name": "M'Đrắk",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_KRONG_BONG",
+    "name": "Krông Bông",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_KRONG_PAC",
+    "name": "Krông Pắc",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_KRONG_A_NA",
+    "name": "Krông A Na",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_LAK",
+    "name": "Lắk",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_LAK_CU_KUIN",
+    "name": "Cư Kuin",
+    "cityId": "DAK_LAK"
+  },
+  {
+    "id": "DAK_NONG_GIA_NGHIA",
+    "name": "Gia Nghĩa",
+    "cityId": "DAK_NONG"
+  },
+  {
+    "id": "DAK_NONG_DAK_GLONG",
+    "name": "Đăk Glong",
+    "cityId": "DAK_NONG"
+  },
+  {
+    "id": "DAK_NONG_CU_JUT",
+    "name": "Cư Jút",
+    "cityId": "DAK_NONG"
+  },
+  {
+    "id": "DAK_NONG_DAK_MIL",
+    "name": "Đắk Mil",
+    "cityId": "DAK_NONG"
+  },
+  {
+    "id": "DAK_NONG_KRONG_NO",
+    "name": "Krông Nô",
+    "cityId": "DAK_NONG"
+  },
+  {
+    "id": "DAK_NONG_DAK_SONG",
+    "name": "Đắk Song",
+    "cityId": "DAK_NONG"
+  },
+  {
+    "id": "DAK_NONG_DAK_R_LAP",
+    "name": "Đắk R'Lấp",
+    "cityId": "DAK_NONG"
+  },
+  {
+    "id": "DAK_NONG_TUY_DUC",
+    "name": "Tuy Đức",
+    "cityId": "DAK_NONG"
+  },
+  {
+    "id": "LAM_DONG_DA_LAT",
+    "name": "Đà Lạt",
+    "cityId": "LAM_DONG"
+  },
+  {
+    "id": "LAM_DONG_BAO_LOC",
+    "name": "Bảo Lộc",
+    "cityId": "LAM_DONG"
+  },
+  {
+    "id": "LAM_DONG_DAM_RONG",
+    "name": "Đam Rông",
+    "cityId": "LAM_DONG"
+  },
+  {
+    "id": "LAM_DONG_LAC_DUONG",
+    "name": "Lạc Dương",
+    "cityId": "LAM_DONG"
+  },
+  {
+    "id": "LAM_DONG_LAM_HA",
+    "name": "Lâm Hà",
+    "cityId": "LAM_DONG"
+  },
+  {
+    "id": "LAM_DONG_DON_DUONG",
+    "name": "Đơn Dương",
+    "cityId": "LAM_DONG"
+  },
+  {
+    "id": "LAM_DONG_DUC_TRONG",
+    "name": "Đức Trọng",
+    "cityId": "LAM_DONG"
+  },
+  {
+    "id": "LAM_DONG_DI_LINH",
+    "name": "Di Linh",
+    "cityId": "LAM_DONG"
+  },
+  {
+    "id": "LAM_DONG_BAO_LAM",
+    "name": "Bảo Lâm",
+    "cityId": "LAM_DONG"
+  },
+  {
+    "id": "LAM_DONG_DA_HUOAI",
+    "name": "Đạ Huoai",
+    "cityId": "LAM_DONG"
+  },
+  {
+    "id": "BINH_PHUOC_PHUOC_LONG",
+    "name": "Phước Long",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "BINH_PHUOC_DONG_XOAI",
+    "name": "Đồng Xoài",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "BINH_PHUOC_BINH_LONG",
+    "name": "Bình Long",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "BINH_PHUOC_BU_GIA_MAP",
+    "name": "Bù Gia Mập",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "BINH_PHUOC_LOC_NINH",
+    "name": "Lộc Ninh",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "BINH_PHUOC_BU_DOP",
+    "name": "Bù Đốp",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "BINH_PHUOC_HON_QUAN",
+    "name": "Hớn Quản",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "BINH_PHUOC_DONG_PHU",
+    "name": "Đồng Phú",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "BINH_PHUOC_BU_DANG",
+    "name": "Bù Đăng",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "BINH_PHUOC_CHON_THANH",
+    "name": "Chơn Thành",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "BINH_PHUOC_PHU_RIENG",
+    "name": "Phú Riềng",
+    "cityId": "BINH_PHUOC"
+  },
+  {
+    "id": "TAY_NINH_TAY_NINH",
+    "name": "Tây Ninh",
+    "cityId": "TAY_NINH"
+  },
+  {
+    "id": "TAY_NINH_TAN_BIEN",
+    "name": "Tân Biên",
+    "cityId": "TAY_NINH"
+  },
+  {
+    "id": "TAY_NINH_TAN_CHAU",
+    "name": "Tân Châu",
+    "cityId": "TAY_NINH"
+  },
+  {
+    "id": "TAY_NINH_DUONG_MINH_CHAU",
+    "name": "Dương Minh Châu",
+    "cityId": "TAY_NINH"
+  },
+  {
+    "id": "TAY_NINH_CHAU_THANH",
+    "name": "Châu Thành",
+    "cityId": "TAY_NINH"
+  },
+  {
+    "id": "TAY_NINH_HOA_THANH",
+    "name": "Hòa Thành",
+    "cityId": "TAY_NINH"
+  },
+  {
+    "id": "TAY_NINH_GO_DAU",
+    "name": "Gò Dầu",
+    "cityId": "TAY_NINH"
+  },
+  {
+    "id": "TAY_NINH_BEN_CAU",
+    "name": "Bến Cầu",
+    "cityId": "TAY_NINH"
+  },
+  {
+    "id": "TAY_NINH_TRANG_BANG",
+    "name": "Trảng Bàng",
+    "cityId": "TAY_NINH"
+  },
+  {
+    "id": "BINH_DUONG_THU_DAU_MOT",
+    "name": "Thủ Dầu Một",
+    "cityId": "BINH_DUONG"
+  },
+  {
+    "id": "BINH_DUONG_BAU_BANG",
+    "name": "Bàu Bàng",
+    "cityId": "BINH_DUONG"
+  },
+  {
+    "id": "BINH_DUONG_DAU_TIENG",
+    "name": "Dầu Tiếng",
+    "cityId": "BINH_DUONG"
+  },
+  {
+    "id": "BINH_DUONG_BEN_CAT",
+    "name": "Bến Cát",
+    "cityId": "BINH_DUONG"
+  },
+  {
+    "id": "BINH_DUONG_PHU_GIAO",
+    "name": "Phú Giáo",
+    "cityId": "BINH_DUONG"
+  },
+  {
+    "id": "BINH_DUONG_TAN_UYEN",
+    "name": "Tân Uyên",
+    "cityId": "BINH_DUONG"
+  },
+  {
+    "id": "BINH_DUONG_DI_AN",
+    "name": "Dĩ An",
+    "cityId": "BINH_DUONG"
+  },
+  {
+    "id": "BINH_DUONG_THUAN_AN",
+    "name": "Thuận An",
+    "cityId": "BINH_DUONG"
+  },
+  {
+    "id": "BINH_DUONG_BAC_TAN_UYEN",
+    "name": "Bắc Tân Uyên",
+    "cityId": "BINH_DUONG"
+  },
+  {
+    "id": "DONG_NAI_BIEN_HOA",
+    "name": "Biên Hòa",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "DONG_NAI_LONG_KHANH",
+    "name": "Long Khánh",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "DONG_NAI_TAN_PHU",
+    "name": "Tân Phú",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "DONG_NAI_VINH_CUU",
+    "name": "Vĩnh Cửu",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "DONG_NAI_DINH_QUAN",
+    "name": "Định Quán",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "DONG_NAI_TRANG_BOM",
+    "name": "Trảng Bom",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "DONG_NAI_THONG_NHAT",
+    "name": "Thống Nhất",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "DONG_NAI_CAM_MY",
+    "name": "Cẩm Mỹ",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "DONG_NAI_LONG_THANH",
+    "name": "Long Thành",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "DONG_NAI_XUAN_LOC",
+    "name": "Xuân Lộc",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "DONG_NAI_NHON_TRACH",
+    "name": "Nhơn Trạch",
+    "cityId": "DONG_NAI"
+  },
+  {
+    "id": "BA_RIA_VUNG_TAU_VUNG_TAU",
+    "name": "Vũng Tàu",
+    "cityId": "BA_RIA_VUNG_TAU"
+  },
+  {
+    "id": "BA_RIA_VUNG_TAU_BA_RIA",
+    "name": "Bà Rịa",
+    "cityId": "BA_RIA_VUNG_TAU"
+  },
+  {
+    "id": "BA_RIA_VUNG_TAU_CHAU_DUC",
+    "name": "Châu Đức",
+    "cityId": "BA_RIA_VUNG_TAU"
+  },
+  {
+    "id": "BA_RIA_VUNG_TAU_XUYEN_MOC",
+    "name": "Xuyên Mộc",
+    "cityId": "BA_RIA_VUNG_TAU"
+  },
+  {
+    "id": "BA_RIA_VUNG_TAU_LONG_DAT",
+    "name": "Long Đất",
+    "cityId": "BA_RIA_VUNG_TAU"
+  },
+  {
+    "id": "BA_RIA_VUNG_TAU_PHU_MY",
+    "name": "Phú Mỹ",
+    "cityId": "BA_RIA_VUNG_TAU"
+  },
+  {
+    "id": "BA_RIA_VUNG_TAU_CON_DAO",
+    "name": "Côn Đảo",
+    "cityId": "BA_RIA_VUNG_TAU"
+  },
+  {
+    "id": "LONG_AN_TAN_AN",
+    "name": "Tân An",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_KIEN_TUONG",
+    "name": "Kiến Tường",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_TAN_HUNG",
+    "name": "Tân Hưng",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_VINH_HUNG",
+    "name": "Vĩnh Hưng",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_MOC_HOA",
+    "name": "Mộc Hóa",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_TAN_THANH",
+    "name": "Tân Thạnh",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_THANH_HOA",
+    "name": "Thạnh Hóa",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_DUC_HUE",
+    "name": "Đức Huệ",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_DUC_HOA",
+    "name": "Đức Hòa",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_BEN_LUC",
+    "name": "Bến Lức",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_THU_THUA",
+    "name": "Thủ Thừa",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_TAN_TRU",
+    "name": "Tân Trụ",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_CAN_DUOC",
+    "name": "Cần Đước",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_CAN_GIUOC",
+    "name": "Cần Giuộc",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "LONG_AN_CHAU_THANH",
+    "name": "Châu Thành",
+    "cityId": "LONG_AN"
+  },
+  {
+    "id": "TIEN_GIANG_MY_THO",
+    "name": "Mỹ Tho",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "TIEN_GIANG_GO_CONG",
+    "name": "Gò Công",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "TIEN_GIANG_THI_XA_CAI_LAY",
+    "name": "Thị xã Cai Lậy",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "TIEN_GIANG_TAN_PHUOC",
+    "name": "Tân Phước",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "TIEN_GIANG_CAI_BE",
+    "name": "Cái Bè",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "TIEN_GIANG_HUYEN_CAI_LAY",
+    "name": "Huyện Cai Lậy",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "TIEN_GIANG_CHAU_THANH",
+    "name": "Châu Thành",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "TIEN_GIANG_CHO_GAO",
+    "name": "Chợ Gạo",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "TIEN_GIANG_GO_CONG_TAY",
+    "name": "Gò Công Tây",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "TIEN_GIANG_GO_CONG_DONG",
+    "name": "Gò Công Đông",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "TIEN_GIANG_TAN_PHU_DONG",
+    "name": "Tân Phú Đông",
+    "cityId": "TIEN_GIANG"
+  },
+  {
+    "id": "BEN_TRE_BEN_TRE",
+    "name": "Bến Tre",
+    "cityId": "BEN_TRE"
+  },
+  {
+    "id": "BEN_TRE_CHAU_THANH",
+    "name": "Châu Thành",
+    "cityId": "BEN_TRE"
+  },
+  {
+    "id": "BEN_TRE_CHO_LACH",
+    "name": "Chợ Lách",
+    "cityId": "BEN_TRE"
+  },
+  {
+    "id": "BEN_TRE_MO_CAY_NAM",
+    "name": "Mỏ Cày Nam",
+    "cityId": "BEN_TRE"
+  },
+  {
+    "id": "BEN_TRE_GIONG_TROM",
+    "name": "Giồng Trôm",
+    "cityId": "BEN_TRE"
+  },
+  {
+    "id": "BEN_TRE_BINH_DAI",
+    "name": "Bình Đại",
+    "cityId": "BEN_TRE"
+  },
+  {
+    "id": "BEN_TRE_BA_TRI",
+    "name": "Ba Tri",
+    "cityId": "BEN_TRE"
+  },
+  {
+    "id": "BEN_TRE_THANH_PHU",
+    "name": "Thạnh Phú",
+    "cityId": "BEN_TRE"
+  },
+  {
+    "id": "BEN_TRE_MO_CAY_BAC",
+    "name": "Mỏ Cày Bắc",
+    "cityId": "BEN_TRE"
+  },
+  {
+    "id": "TRA_VINH_TRA_VINH",
+    "name": "Trà Vinh",
+    "cityId": "TRA_VINH"
+  },
+  {
+    "id": "TRA_VINH_CANG_LONG",
+    "name": "Càng Long",
+    "cityId": "TRA_VINH"
+  },
+  {
+    "id": "TRA_VINH_CAU_KE",
+    "name": "Cầu Kè",
+    "cityId": "TRA_VINH"
+  },
+  {
+    "id": "TRA_VINH_TIEU_CAN",
+    "name": "Tiểu Cần",
+    "cityId": "TRA_VINH"
+  },
+  {
+    "id": "TRA_VINH_CHAU_THANH",
+    "name": "Châu Thành",
+    "cityId": "TRA_VINH"
+  },
+  {
+    "id": "TRA_VINH_CAU_NGANG",
+    "name": "Cầu Ngang",
+    "cityId": "TRA_VINH"
+  },
+  {
+    "id": "TRA_VINH_TRA_CU",
+    "name": "Trà Cú",
+    "cityId": "TRA_VINH"
+  },
+  {
+    "id": "TRA_VINH_HUYEN_DUYEN_HAI",
+    "name": "Huyện Duyên Hải",
+    "cityId": "TRA_VINH"
+  },
+  {
+    "id": "TRA_VINH_THI_XA_DUYEN_HAI",
+    "name": "Thị xã Duyên Hải",
+    "cityId": "TRA_VINH"
+  },
+  {
+    "id": "VINH_LONG_VINH_LONG",
+    "name": "Vĩnh Long",
+    "cityId": "VINH_LONG"
+  },
+  {
+    "id": "VINH_LONG_LONG_HO",
+    "name": "Long Hồ",
+    "cityId": "VINH_LONG"
+  },
+  {
+    "id": "VINH_LONG_MANG_THIT",
+    "name": "Mang Thít",
+    "cityId": "VINH_LONG"
+  },
+  {
+    "id": "VINH_LONG_VUNG_LIEM",
+    "name": "Vũng Liêm",
+    "cityId": "VINH_LONG"
+  },
+  {
+    "id": "VINH_LONG_TAM_BINH",
+    "name": "Tam Bình",
+    "cityId": "VINH_LONG"
+  },
+  {
+    "id": "VINH_LONG_BINH_MINH",
+    "name": "Bình Minh",
+    "cityId": "VINH_LONG"
+  },
+  {
+    "id": "VINH_LONG_TRA_ON",
+    "name": "Trà Ôn",
+    "cityId": "VINH_LONG"
+  },
+  {
+    "id": "VINH_LONG_BINH_TAN",
+    "name": "Bình Tân",
+    "cityId": "VINH_LONG"
+  },
+  {
+    "id": "DONG_THAP_THANH_PHO_CAO_LANH",
+    "name": "Thành phố Cao Lãnh",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_SA_DEC",
+    "name": "Sa Đéc",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_THANH_PHO_HONG_NGU",
+    "name": "Thành phố Hồng Ngự",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_TAN_HONG",
+    "name": "Tân Hồng",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_HUYEN_HONG_NGU",
+    "name": "Huyện Hồng Ngự",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_TAM_NONG",
+    "name": "Tam Nông",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_THAP_MUOI",
+    "name": "Tháp Mười",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_HUYEN_CAO_LANH",
+    "name": "Huyện Cao Lãnh",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_THANH_BINH",
+    "name": "Thanh Bình",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_LAP_VO",
+    "name": "Lấp Vò",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_LAI_VUNG",
+    "name": "Lai Vung",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "DONG_THAP_CHAU_THANH",
+    "name": "Châu Thành",
+    "cityId": "DONG_THAP"
+  },
+  {
+    "id": "AN_GIANG_LONG_XUYEN",
+    "name": "Long Xuyên",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "AN_GIANG_CHAU_DOC",
+    "name": "Châu Đốc",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "AN_GIANG_AN_PHU",
+    "name": "An Phú",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "AN_GIANG_TAN_CHAU",
+    "name": "Tân Châu",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "AN_GIANG_PHU_TAN",
+    "name": "Phú Tân",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "AN_GIANG_CHAU_PHU",
+    "name": "Châu Phú",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "AN_GIANG_TINH_BIEN",
+    "name": "Tịnh Biên",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "AN_GIANG_TRI_TON",
+    "name": "Tri Tôn",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "AN_GIANG_CHAU_THANH",
+    "name": "Châu Thành",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "AN_GIANG_CHO_MOI",
+    "name": "Chợ Mới",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "AN_GIANG_THOAI_SON",
+    "name": "Thoại Sơn",
+    "cityId": "AN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_RACH_GIA",
+    "name": "Rạch Giá",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_HA_TIEN",
+    "name": "Hà Tiên",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_KIEN_LUONG",
+    "name": "Kiên Lương",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_HON_DAT",
+    "name": "Hòn Đất",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_TAN_HIEP",
+    "name": "Tân Hiệp",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_CHAU_THANH",
+    "name": "Châu Thành",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_GIONG_RIENG",
+    "name": "Giồng Riềng",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_GO_QUAO",
+    "name": "Gò Quao",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_AN_BIEN",
+    "name": "An Biên",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_AN_MINH",
+    "name": "An Minh",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_VINH_THUAN",
+    "name": "Vĩnh Thuận",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_PHU_QUOC",
+    "name": "Phú Quốc",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_KIEN_HAI",
+    "name": "Kiên Hải",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_U_MINH_THUONG",
+    "name": "U Minh Thượng",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "KIEN_GIANG_GIANG_THANH",
+    "name": "Giang Thành",
+    "cityId": "KIEN_GIANG"
+  },
+  {
+    "id": "CAN_THO_NINH_KIEU",
+    "name": "Ninh Kiều",
+    "cityId": "CAN_THO"
+  },
+  {
+    "id": "CAN_THO_O_MON",
+    "name": "Ô Môn",
+    "cityId": "CAN_THO"
+  },
+  {
+    "id": "CAN_THO_BINH_THUY",
+    "name": "Bình Thuỷ",
+    "cityId": "CAN_THO"
+  },
+  {
+    "id": "CAN_THO_CAI_RANG",
+    "name": "Cái Răng",
+    "cityId": "CAN_THO"
+  },
+  {
+    "id": "CAN_THO_THOT_NOT",
+    "name": "Thốt Nốt",
+    "cityId": "CAN_THO"
+  },
+  {
+    "id": "CAN_THO_VINH_THANH",
+    "name": "Vĩnh Thạnh",
+    "cityId": "CAN_THO"
+  },
+  {
+    "id": "CAN_THO_CO_DO",
+    "name": "Cờ Đỏ",
+    "cityId": "CAN_THO"
+  },
+  {
+    "id": "CAN_THO_PHONG_DIEN",
+    "name": "Phong Điền",
+    "cityId": "CAN_THO"
+  },
+  {
+    "id": "CAN_THO_THOI_LAI",
+    "name": "Thới Lai",
+    "cityId": "CAN_THO"
+  },
+  {
+    "id": "HAU_GIANG_VI_THANH",
+    "name": "Vị Thanh",
+    "cityId": "HAU_GIANG"
+  },
+  {
+    "id": "HAU_GIANG_NGA_BAY",
+    "name": "Ngã Bảy",
+    "cityId": "HAU_GIANG"
+  },
+  {
+    "id": "HAU_GIANG_CHAU_THANH_A",
+    "name": "Châu Thành A",
+    "cityId": "HAU_GIANG"
+  },
+  {
+    "id": "HAU_GIANG_CHAU_THANH",
+    "name": "Châu Thành",
+    "cityId": "HAU_GIANG"
+  },
+  {
+    "id": "HAU_GIANG_PHUNG_HIEP",
+    "name": "Phụng Hiệp",
+    "cityId": "HAU_GIANG"
+  },
+  {
+    "id": "HAU_GIANG_VI_THUY",
+    "name": "Vị Thuỷ",
+    "cityId": "HAU_GIANG"
+  },
+  {
+    "id": "HAU_GIANG_HUYEN_LONG_MY",
+    "name": "Huyện Long Mỹ",
+    "cityId": "HAU_GIANG"
+  },
+  {
+    "id": "HAU_GIANG_THI_XA_LONG_MY",
+    "name": "Thị xã Long Mỹ",
+    "cityId": "HAU_GIANG"
+  },
+  {
+    "id": "SOC_TRANG_SOC_TRANG",
+    "name": "Sóc Trăng",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "SOC_TRANG_CHAU_THANH",
+    "name": "Châu Thành",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "SOC_TRANG_KE_SACH",
+    "name": "Kế Sách",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "SOC_TRANG_MY_TU",
+    "name": "Mỹ Tú",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "SOC_TRANG_CU_LAO_DUNG",
+    "name": "Cù Lao Dung",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "SOC_TRANG_LONG_PHU",
+    "name": "Long Phú",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "SOC_TRANG_MY_XUYEN",
+    "name": "Mỹ Xuyên",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "SOC_TRANG_NGA_NAM",
+    "name": "Ngã Năm",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "SOC_TRANG_THANH_TRI",
+    "name": "Thạnh Trị",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "SOC_TRANG_VINH_CHAU",
+    "name": "Vĩnh Châu",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "SOC_TRANG_TRAN_DE",
+    "name": "Trần Đề",
+    "cityId": "SOC_TRANG"
+  },
+  {
+    "id": "BAC_LIEU_BAC_LIEU",
+    "name": "Bạc Liêu",
+    "cityId": "BAC_LIEU"
+  },
+  {
+    "id": "BAC_LIEU_HONG_DAN",
+    "name": "Hồng Dân",
+    "cityId": "BAC_LIEU"
+  },
+  {
+    "id": "BAC_LIEU_PHUOC_LONG",
+    "name": "Phước Long",
+    "cityId": "BAC_LIEU"
+  },
+  {
+    "id": "BAC_LIEU_VINH_LOI",
+    "name": "Vĩnh Lợi",
+    "cityId": "BAC_LIEU"
+  },
+  {
+    "id": "BAC_LIEU_GIA_RAI",
+    "name": "Giá Rai",
+    "cityId": "BAC_LIEU"
+  },
+  {
+    "id": "BAC_LIEU_DONG_HAI",
+    "name": "Đông Hải",
+    "cityId": "BAC_LIEU"
+  },
+  {
+    "id": "BAC_LIEU_HOA_BINH",
+    "name": "Hoà Bình",
+    "cityId": "BAC_LIEU"
+  },
+  {
+    "id": "CA_MAU_CA_MAU",
+    "name": "Cà Mau",
+    "cityId": "CA_MAU"
+  },
+  {
+    "id": "CA_MAU_U_MINH",
+    "name": "U Minh",
+    "cityId": "CA_MAU"
+  },
+  {
+    "id": "CA_MAU_THOI_BINH",
+    "name": "Thới Bình",
+    "cityId": "CA_MAU"
+  },
+  {
+    "id": "CA_MAU_TRAN_VAN_THOI",
+    "name": "Trần Văn Thời",
+    "cityId": "CA_MAU"
+  },
+  {
+    "id": "CA_MAU_CAI_NUOC",
+    "name": "Cái Nước",
+    "cityId": "CA_MAU"
+  },
+  {
+    "id": "CA_MAU_DAM_DOI",
+    "name": "Đầm Dơi",
+    "cityId": "CA_MAU"
+  },
+  {
+    "id": "CA_MAU_NAM_CAN",
+    "name": "Năm Căn",
+    "cityId": "CA_MAU"
+  },
+  {
+    "id": "CA_MAU_PHU_TAN",
+    "name": "Phú Tân",
+    "cityId": "CA_MAU"
+  },
+  {
+    "id": "CA_MAU_NGOC_HIEN",
+    "name": "Ngọc Hiển",
+    "cityId": "CA_MAU"
   }
 ]
