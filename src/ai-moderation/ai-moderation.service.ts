@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
@@ -13,7 +18,11 @@ import {
   ModerateForumPostJobData,
   ModerateListingJobData,
 } from './ai-moderation.interface';
-import { ListingStatus, NotificationType } from '@prisma/client';
+import {
+  ForumPostStatus,
+  ListingStatus,
+  NotificationType,
+} from '@prisma/client';
 import { sanitizeListingCreator } from '../user/utils/user-privacy.util';
 
 @Injectable()
@@ -39,10 +48,10 @@ export class AiModerationService {
       MODERATE_LISTING_JOB,
       { listingId },
       {
-        attempts: 3,
+        attempts: 5,
         backoff: {
           type: 'exponential',
-          delay: 5000,
+          delay: 6000,
         },
         removeOnComplete: true,
         removeOnFail: 100,
@@ -61,15 +70,107 @@ export class AiModerationService {
       MODERATE_FORUM_POST_JOB,
       { forumPostId },
       {
-        attempts: 3,
+        attempts: 5,
         backoff: {
           type: 'exponential',
-          delay: 5000,
+          delay: 6000,
         },
         removeOnComplete: true,
         removeOnFail: 100,
       },
     );
+  }
+
+  /**
+   * Resets a listing to PENDING_REVIEW and re-enqueues AI moderation in BullMQ
+   */
+  async retryListingModeration(listingId: string, userId?: string) {
+    const listing = await this.prisma.listing.findUnique({
+      where: { id: listingId },
+      select: { id: true, createdById: true, status: true },
+    });
+
+    if (!listing) {
+      throw new NotFoundException(`Listing with ID ${listingId} not found`);
+    }
+
+    if (userId && listing.createdById !== userId) {
+      throw new ForbiddenException(
+        'Bạn không có quyền gửi duyệt lại tin đăng này',
+      );
+    }
+
+    if (listing.status !== ListingStatus.PUBLISHED) {
+      await this.prisma.listing.update({
+        where: { id: listingId },
+        data: { status: ListingStatus.PENDING_REVIEW },
+      });
+
+      this.realtimeService.emitListingModerated(listing.createdById, {
+        listingId: listing.id,
+        status: ListingStatus.PENDING_REVIEW,
+        decision: 'PENDING',
+        reasons: [],
+      });
+    }
+
+    await this.enqueueModeration(listingId);
+
+    return {
+      success: true,
+      listingId,
+      status:
+        listing.status === ListingStatus.PUBLISHED
+          ? ListingStatus.PUBLISHED
+          : ListingStatus.PENDING_REVIEW,
+      message: `Đã gửi tin đăng vào hàng đợi AI kiểm duyệt lại`,
+    };
+  }
+
+  /**
+   * Resets a forum post to PENDING_REVIEW and re-enqueues AI moderation in BullMQ
+   */
+  async retryForumPostModeration(forumPostId: string, userId?: string) {
+    const post = await this.prisma.forumPost.findUnique({
+      where: { id: forumPostId },
+      select: { id: true, userId: true, status: true },
+    });
+
+    if (!post) {
+      throw new NotFoundException(`ForumPost with ID ${forumPostId} not found`);
+    }
+
+    if (userId && post.userId !== userId) {
+      throw new ForbiddenException(
+        'Bạn không có quyền gửi duyệt lại bài đăng này',
+      );
+    }
+
+    if (post.status !== ForumPostStatus.PUBLISHED) {
+      await this.prisma.forumPost.update({
+        where: { id: forumPostId },
+        data: { status: ForumPostStatus.PENDING_REVIEW },
+      });
+
+      this.realtimeService.emitForumPostModerated(post.userId, {
+        forumPostId: post.id,
+        status: ForumPostStatus.PENDING_REVIEW,
+        decision: 'PENDING',
+        reasons: [],
+      });
+    }
+
+    await this.enqueueForumPostModeration(forumPostId);
+
+    return {
+      success: true,
+      forumPostId,
+      status:
+        post.status === ForumPostStatus.PUBLISHED
+          ? ForumPostStatus.PUBLISHED
+          : ForumPostStatus.PENDING_REVIEW,
+      message: `Đã gửi bài đăng nhu cầu vào hàng đợi AI kiểm duyệt lại`,
+    };
   }
 
   /**

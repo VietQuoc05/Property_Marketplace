@@ -9,6 +9,7 @@ import {
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AiModerationService } from './ai-moderation.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @ApiTags('Moderation')
 @Controller('moderation')
@@ -24,12 +25,11 @@ export class AiModerationController {
   @Post('forum/:forumPostId/retry')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Re-trigger AI moderation for a forum post' })
-  async retryForumPostModeration(@Param('forumPostId') forumPostId: string) {
-    await this.moderationService.enqueueForumPostModeration(forumPostId);
-    return {
-      success: true,
-      message: `Enqueued forum post ${forumPostId} for AI moderation`,
-    };
+  async retryForumPostModeration(
+    @Param('forumPostId') forumPostId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.moderationService.retryForumPostModeration(forumPostId, userId);
   }
 
   @Get(':listingId')
@@ -41,12 +41,11 @@ export class AiModerationController {
   @Post(':listingId/retry')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Re-trigger AI moderation for a listing' })
-  async retryModeration(@Param('listingId') listingId: string) {
-    await this.moderationService.enqueueModeration(listingId);
-    return {
-      success: true,
-      message: `Enqueued listing ${listingId} for AI moderation`,
-    };
+  async retryModeration(
+    @Param('listingId') listingId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.moderationService.retryListingModeration(listingId, userId);
   }
 
   @Post(':listingId/manual-approve')

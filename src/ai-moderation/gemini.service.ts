@@ -8,6 +8,16 @@ import {
   ModerationResult,
 } from './ai-moderation.interface';
 
+export class TransientAiModerationError extends Error {
+  constructor(
+    message: string,
+    public readonly causeError?: unknown,
+  ) {
+    super(message);
+    this.name = 'TransientAiModerationError';
+  }
+}
+
 @Injectable()
 export class GeminiService {
   private readonly logger = new Logger(GeminiService.name);
@@ -186,42 +196,38 @@ Trả về BẮT BUỘC định dạng JSON chuẩn theo Schema sau:
       const candidateModels = [
         this.modelName,
         'gemini-3.5-flash-lite',
+        'gemini-3.1-flash-lite',
+        'gemini-3-flash-preview',
+        'gemini-flash-lite-latest',
         'gemini-3.5-flash',
       ].filter((m, i, arr) => m && arr.indexOf(m) === i);
 
-      let response: any = null;
-      let lastError: any = null;
+      const rawText = await this.generateWithModelFallback({
+        contents: parts,
+        candidateModels,
+        timeoutMs: 25_000,
+        entityLabel: `listing ${data.id}`,
+      });
 
-      for (const model of candidateModels) {
-        try {
-          response = await this.aiClient.models.generateContent({
-            model,
-            contents: parts,
-            config: {
-              responseMimeType: 'application/json',
-              temperature: 0.1,
-            },
-          });
-          if (response?.text) {
-            break;
-          }
-        } catch (err: any) {
-          lastError = err;
-          this.logger.warn(
-            `Gemini model ${model} failed, attempting next fallback model: ${err?.message || err}`,
-          );
-        }
-      }
-
-      if (!response?.text) {
-        throw lastError || new Error('No response from any Gemini model');
-      }
-
-      const rawText = response.text || '';
       return this.parseModerationResponse(rawText);
     } catch (error: any) {
+      if (
+        error instanceof TransientAiModerationError ||
+        this.isTransientAiError(error)
+      ) {
+        this.logger.warn(
+          `Transient Gemini API outage for listing ${data.id} (will defer to BullMQ retry): ${error?.message || error}`,
+        );
+        throw error instanceof TransientAiModerationError
+          ? error
+          : new TransientAiModerationError(
+              error?.message || 'Gemini API temporarily unavailable',
+              error,
+            );
+      }
+
       this.logger.error(
-        `Gemini API moderation error for listing ${data.id}: ${error?.message || error}`,
+        `Non-transient Gemini API moderation error for listing ${data.id}: ${error?.message || error}`,
       );
 
       return {
@@ -232,7 +238,7 @@ Trả về BẮT BUỘC định dạng JSON chuẩn theo Schema sau:
         imagesMatch: false,
         communityViolation: false,
         reasons: [
-          `Lỗi hệ thống khi gọi AI kiểm duyệt: ${error?.message || 'Gemini API Error'}. Vui lòng thử lại.`,
+          'Hệ thống AI kiểm duyệt gặp sự cố tạm thời. Vui lòng bấm "Gửi duyệt lại" sau ít phút.',
         ],
       };
     }
@@ -328,44 +334,38 @@ Trả về BẮT BUỘC định dạng JSON chuẩn theo Schema sau:
         this.forumTextModelName,
         'gemini-3.5-flash-lite',
         'gemini-3.1-flash-lite',
+        'gemini-3-flash-preview',
+        'gemini-flash-lite-latest',
         'gemma-4-26b-a4b-it',
+        'gemma-4-31b-it',
       ].filter((m, i, arr) => m && arr.indexOf(m) === i);
 
-      let response: any = null;
-      let lastError: any = null;
+      const rawText = await this.generateWithModelFallback({
+        contents: prompt,
+        candidateModels: candidateTextModels,
+        timeoutMs: 15_000,
+        entityLabel: `forum post ${data.id}`,
+      });
 
-      for (const model of candidateTextModels) {
-        try {
-          const isGemma = model.toLowerCase().includes('gemma');
-          response = await this.aiClient.models.generateContent({
-            model,
-            contents: prompt,
-            config: isGemma
-              ? { temperature: 0.1 }
-              : {
-                  responseMimeType: 'application/json',
-                  temperature: 0.1,
-                },
-          });
-          if (response?.text) {
-            break;
-          }
-        } catch (err: any) {
-          lastError = err;
-          this.logger.warn(
-            `Text moderation model ${model} failed, attempting next fallback model: ${err?.message || err}`,
-          );
-        }
-      }
-
-      if (!response?.text) {
-        throw lastError || new Error('No response from any text AI model');
-      }
-
-      return this.parseForumModerationResponse(response.text || '');
+      return this.parseForumModerationResponse(rawText);
     } catch (error: any) {
+      if (
+        error instanceof TransientAiModerationError ||
+        this.isTransientAiError(error)
+      ) {
+        this.logger.warn(
+          `Transient AI outage for forum post ${data.id} (will defer to BullMQ retry): ${error?.message || error}`,
+        );
+        throw error instanceof TransientAiModerationError
+          ? error
+          : new TransientAiModerationError(
+              error?.message || 'Text AI API temporarily unavailable',
+              error,
+            );
+      }
+
       this.logger.error(
-        `AI forum moderation error for post ${data.id}: ${error?.message || error}`,
+        `Non-transient AI forum moderation error for post ${data.id}: ${error?.message || error}`,
       );
       return {
         decision: 'REJECT',
@@ -374,7 +374,7 @@ Trả về BẮT BUỘC định dạng JSON chuẩn theo Schema sau:
         titleDescriptionMatch: false,
         communityViolation: false,
         reasons: [
-          `Lỗi hệ thống khi gọi AI kiểm duyệt: ${error?.message || 'AI Error'}. Vui lòng thử lại.`,
+          'Hệ thống AI kiểm duyệt gặp sự cố tạm thời. Vui lòng bấm "Gửi duyệt lại" sau ít phút.',
         ],
       };
     }
@@ -510,15 +510,148 @@ Trả về BẮT BUỘC định dạng JSON chuẩn theo Schema sau:
   }
 
   /**
+   * Calls Google GenAI with multi-model fallback, per-call timeout, and jittered backoff on 503/429.
+   */
+  private async generateWithModelFallback(params: {
+    contents: any;
+    candidateModels: string[];
+    timeoutMs: number;
+    entityLabel: string;
+  }): Promise<string> {
+    if (!this.aiClient) {
+      throw new Error('GoogleGenAI client is not initialized');
+    }
+
+    let lastError: any = null;
+    let sawTransientError = false;
+
+    for (let idx = 0; idx < params.candidateModels.length; idx++) {
+      const model = params.candidateModels[idx];
+      const isGemma = model.toLowerCase().includes('gemma');
+
+      try {
+        const response: any = await Promise.race([
+          this.aiClient.models.generateContent({
+            model,
+            contents: params.contents,
+            config: isGemma
+              ? { temperature: 0.1 }
+              : {
+                  responseMimeType: 'application/json',
+                  temperature: 0.1,
+                },
+          }),
+          new Promise((_, reject) =>
+            setTimeout(
+              () =>
+                reject(
+                  new TransientAiModerationError(
+                    `Model ${model} timed out after ${params.timeoutMs}ms`,
+                  ),
+                ),
+              params.timeoutMs,
+            ),
+          ),
+        ]);
+
+        if (response?.text && response.text.trim().length > 0) {
+          if (idx > 0) {
+            this.logger.log(
+              `AI moderation for ${params.entityLabel} succeeded via fallback model "${model}"`,
+            );
+          }
+          return response.text;
+        }
+
+        sawTransientError = true;
+        lastError = new TransientAiModerationError(
+          `Empty response returned by model ${model}`,
+        );
+      } catch (err: any) {
+        lastError = err;
+        const transient = this.isTransientAiError(err);
+        if (transient) {
+          sawTransientError = true;
+        }
+
+        this.logger.warn(
+          `AI model "${model}" failed for ${params.entityLabel} (${transient ? 'transient' : 'error'}): ${err?.message || err}`,
+        );
+
+        // Brief jittered pause before trying next fallback model on 503 / 429
+        if (transient && idx < params.candidateModels.length - 1) {
+          const jitterMs = 400 + Math.floor(Math.random() * 500);
+          await new Promise((resolve) => setTimeout(resolve, jitterMs));
+        }
+      }
+    }
+
+    if (sawTransientError || this.isTransientAiError(lastError)) {
+      throw new TransientAiModerationError(
+        `All candidate AI models (${params.candidateModels.join(', ')}) are temporarily unavailable: ${lastError?.message || 'UNAVAILABLE'}`,
+        lastError,
+      );
+    }
+
+    throw lastError || new TransientAiModerationError('No response from AI');
+  }
+
+  /**
+   * Detects transient Google GenAI / network outages (503 high demand, 429 rate limit, 5xx, timeouts)
+   * that should be retried via BullMQ instead of rejecting user content.
+   */
+  public isTransientAiError(error: any): boolean {
+    if (!error) return false;
+    if (error instanceof TransientAiModerationError) return true;
+
+    const status = Number(error?.status ?? error?.code ?? error?.error?.code);
+    if ([408, 429, 500, 502, 503, 504].includes(status)) {
+      return true;
+    }
+
+    const msg = String(
+      error?.message || error?.statusText || JSON.stringify(error),
+    ).toLowerCase();
+
+    return (
+      msg.includes('503') ||
+      msg.includes('429') ||
+      msg.includes('500') ||
+      msg.includes('502') ||
+      msg.includes('504') ||
+      msg.includes('unavailable') ||
+      msg.includes('high demand') ||
+      msg.includes('overloaded') ||
+      msg.includes('resource_exhausted') ||
+      msg.includes('quota') ||
+      msg.includes('rate limit') ||
+      msg.includes('deadline_exceeded') ||
+      msg.includes('timed out') ||
+      msg.includes('timeout') ||
+      msg.includes('fetch failed') ||
+      msg.includes('econnreset') ||
+      msg.includes('etimedout') ||
+      msg.includes('socket hang up') ||
+      msg.includes('internal error')
+    );
+  }
+
+  /**
    * Safely parses JSON response from Gemini according to standardized criteria.
    */
   private parseModerationResponse(text: string): ModerationResult {
     try {
-      const cleanJson = text
+      let cleanJson = text
         .replace(/^```json\s*/i, '')
         .replace(/^```\s*/i, '')
         .replace(/\s*```$/i, '')
         .trim();
+
+      const firstBrace = cleanJson.indexOf('{');
+      const lastBrace = cleanJson.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        cleanJson = cleanJson.slice(firstBrace, lastBrace + 1);
+      }
 
       const parsed = JSON.parse(cleanJson);
       const reasons: string[] = [];

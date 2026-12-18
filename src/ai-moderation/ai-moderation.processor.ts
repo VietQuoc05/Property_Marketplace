@@ -10,8 +10,10 @@ import {
   MODERATION_QUEUE,
 } from './ai-moderation.constants';
 import {
+  ForumModerationResult,
   ModerateForumPostJobData,
   ModerateListingJobData,
+  ModerationResult,
 } from './ai-moderation.interface';
 import {
   ForumPostStatus,
@@ -96,13 +98,41 @@ export class ListingModerationProcessor extends WorkerHost {
       return { skipped: true, reason: 'FORUM_POST_NOT_FOUND' };
     }
 
-    const result = await this.geminiService.moderateForumPost({
-      id: forumPost.id,
-      title: forumPost.title,
-      description: forumPost.detail,
-      needType: forumPost.needType,
-      needSaleType: forumPost.needSaleType,
-    });
+    const maxAttempts = job.opts.attempts ?? 1;
+    const currentAttempt = job.attemptsMade + 1;
+    const isFinalAttempt = currentAttempt >= maxAttempts;
+
+    let result: ForumModerationResult;
+    try {
+      result = await this.geminiService.moderateForumPost({
+        id: forumPost.id,
+        title: forumPost.title,
+        description: forumPost.detail,
+        needType: forumPost.needType,
+        needSaleType: forumPost.needSaleType,
+      });
+    } catch (err: any) {
+      if (!isFinalAttempt) {
+        this.logger.warn(
+          `[Job ${job.id}] Transient AI error for forum post ${forumPostId} (attempt ${currentAttempt}/${maxAttempts}). Keeping status PENDING_REVIEW and scheduling BullMQ retry: ${err?.message || err}`,
+        );
+        throw err;
+      }
+
+      this.logger.error(
+        `[Job ${job.id}] Exhausted all ${maxAttempts} BullMQ attempts for forum post ${forumPostId}: ${err?.message || err}`,
+      );
+      result = {
+        decision: 'REJECT',
+        confidence: 0.5,
+        intent: 'UNKNOWN',
+        titleDescriptionMatch: false,
+        communityViolation: false,
+        reasons: [
+          'Hệ thống AI kiểm duyệt đang quá tải tạm thời. Vui lòng bấm "Gửi duyệt lại" sau ít phút.',
+        ],
+      };
+    }
 
     this.logger.log(
       `[Job ${job.id}] ForumPost moderation result for ${forumPostId}: decision=${result.decision}, confidence=${result.confidence}, reasons=${JSON.stringify(result.reasons)}`,
@@ -247,15 +277,44 @@ export class ListingModerationProcessor extends WorkerHost {
       return { skipped: true, reason: 'LISTING_NOT_FOUND' };
     }
 
-    // Call Gemini for content moderation
-    const result = await this.geminiService.moderateListing({
-      id: listing.id,
-      title: listing.title,
-      description: listing.description,
-      listingType: listing.listingType,
-      saleType: listing.saleType,
-      imageUrls: listing.images.map((img) => img.imageUrl),
-    });
+    const maxAttempts = job.opts.attempts ?? 1;
+    const currentAttempt = job.attemptsMade + 1;
+    const isFinalAttempt = currentAttempt >= maxAttempts;
+
+    // Call Gemini for content moderation (rethrows transient 503/429 errors to BullMQ until final attempt)
+    let result: ModerationResult;
+    try {
+      result = await this.geminiService.moderateListing({
+        id: listing.id,
+        title: listing.title,
+        description: listing.description,
+        listingType: listing.listingType,
+        saleType: listing.saleType,
+        imageUrls: listing.images.map((img) => img.imageUrl),
+      });
+    } catch (err: any) {
+      if (!isFinalAttempt) {
+        this.logger.warn(
+          `[Job ${job.id}] Transient AI error for listing ${listingId} (attempt ${currentAttempt}/${maxAttempts}). Keeping status PENDING_REVIEW and scheduling BullMQ retry: ${err?.message || err}`,
+        );
+        throw err;
+      }
+
+      this.logger.error(
+        `[Job ${job.id}] Exhausted all ${maxAttempts} BullMQ attempts for listing ${listingId}: ${err?.message || err}`,
+      );
+      result = {
+        decision: 'REJECT',
+        confidence: 0.5,
+        intent: 'UNKNOWN',
+        titleDescriptionMatch: false,
+        imagesMatch: false,
+        communityViolation: false,
+        reasons: [
+          'Hệ thống AI kiểm duyệt đang quá tải tạm thời. Vui lòng bấm "Gửi duyệt lại" trong mục Tin của tôi sau ít phút.',
+        ],
+      };
+    }
 
     this.logger.log(
       `[Job ${job.id}] Moderation result for ${listingId}: decision=${result.decision}, confidence=${result.confidence}, reasons=${JSON.stringify(result.reasons)}`,
