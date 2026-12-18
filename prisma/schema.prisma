@@ -27,6 +27,12 @@ enum ListingStatus {
   ARCHIVED
 }
 
+enum ForumPostStatus {
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+}
+
 enum ListingType {
   APARTMENT
   HOUSE
@@ -87,6 +93,8 @@ enum NotificationType {
   LISTING_CONTACT_REQUEST
   LISTING_APPROVED
   LISTING_REJECTED
+  FORUM_POST_APPROVED
+  FORUM_POST_REJECTED
 }
 
 model User {
@@ -510,11 +518,12 @@ model ListingModeration {
 }
 
 model ForumPost {
-  id        String   @id @default(uuid())
+  id        String          @id @default(uuid())
   title     String
-  detail    String   @db.Text
+  detail    String          @db.Text
+  status    ForumPostStatus @default(PENDING_REVIEW)
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   needType     NeedType?
   needSaleType NeedSaleType?
@@ -526,16 +535,37 @@ model ForumPost {
   wardId     String?
   ward       Ward?     @relation(fields: [wardId], references: [id])
 
+  moderation ForumPostModeration?
   messages   Message[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
+  @@index([status])
   @@index([needType])
   @@index([needSaleType])
   @@index([cityId])
   @@index([districtId])
   @@index([wardId])
   @@index([createdAt])
+}
+
+model ForumPostModeration {
+  id                    String    @id @default(uuid())
+  forumPostId           String    @unique
+  forumPost             ForumPost @relation(fields: [forumPostId], references: [id], onDelete: Cascade)
+  decision              String    // APPROVE | REJECT
+  confidence            Float     @default(1.0)
+  intent                String?   // RENT | ROOMMATE | BUY_SELL | UNKNOWN
+  titleDescriptionMatch Boolean   @default(true)
+  communityViolation    Boolean   @default(false)
+  reasons               String[]
+  rawResponse           Json?
+  reviewedAt            DateTime  @default(now())
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([forumPostId])
+  @@index([decision])
 }

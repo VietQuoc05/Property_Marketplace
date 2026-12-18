@@ -15,6 +15,23 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 export class AiModerationController {
   constructor(private readonly moderationService: AiModerationService) {}
 
+  @Get('forum/:forumPostId')
+  @ApiOperation({ summary: 'Get AI moderation status and results for a forum post' })
+  async getForumPostStatus(@Param('forumPostId') forumPostId: string) {
+    return this.moderationService.getForumPostModerationResult(forumPostId);
+  }
+
+  @Post('forum/:forumPostId/retry')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Re-trigger AI moderation for a forum post' })
+  async retryForumPostModeration(@Param('forumPostId') forumPostId: string) {
+    await this.moderationService.enqueueForumPostModeration(forumPostId);
+    return {
+      success: true,
+      message: `Enqueued forum post ${forumPostId} for AI moderation`,
+    };
+  }
+
   @Get(':listingId')
   @ApiOperation({ summary: 'Get AI moderation status and results for a listing' })
   async getStatus(@Param('listingId') listingId: string) {

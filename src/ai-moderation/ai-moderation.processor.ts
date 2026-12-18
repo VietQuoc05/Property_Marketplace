@@ -5,11 +5,37 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
 import { GeminiService } from './gemini.service';
-import { MODERATION_QUEUE } from './ai-moderation.constants';
-import { ModerateListingJobData } from './ai-moderation.interface';
-import { ListingStatus, NotificationType } from '@prisma/client';
+import {
+  MODERATE_FORUM_POST_JOB,
+  MODERATION_QUEUE,
+} from './ai-moderation.constants';
+import {
+  ModerateForumPostJobData,
+  ModerateListingJobData,
+} from './ai-moderation.interface';
+import {
+  ForumPostStatus,
+  ListingStatus,
+  NotificationType,
+} from '@prisma/client';
+import {
+  sanitizeListingCreator,
+  sanitizePublicUser,
+} from '../user/utils/user-privacy.util';
 
-@Processor(MODERATION_QUEUE)
+/**
+ * Shared BullMQ Worker on Upstash Redis processing both:
+ * 1. Listing moderation jobs (multimodal: title + description + images)
+ * 2. Forum post moderation jobs (text-only: title + description)
+ *
+ * Sharing a single queue & worker avoids opening duplicate Redis blocking connections on Upstash.
+ */
+@Processor(MODERATION_QUEUE, {
+  drainDelay: 120,
+  stalledInterval: 600_000,
+  lockDuration: 120_000,
+  maxStalledCount: 1,
+})
 export class ListingModerationProcessor extends WorkerHost {
   private readonly logger = new Logger(ListingModerationProcessor.name);
 
@@ -22,14 +48,185 @@ export class ListingModerationProcessor extends WorkerHost {
     super();
   }
 
-  async process(job: Job<ModerateListingJobData>): Promise<any> {
+  async process(
+    job: Job<ModerateListingJobData | ModerateForumPostJobData>,
+  ): Promise<any> {
+    if (
+      job.name === MODERATE_FORUM_POST_JOB ||
+      'forumPostId' in (job.data as any)
+    ) {
+      return this.processForumPost(job as Job<ModerateForumPostJobData>);
+    }
+
+    return this.processListing(job as Job<ModerateListingJobData>);
+  }
+
+  private async processForumPost(
+    job: Job<ModerateForumPostJobData>,
+  ): Promise<any> {
+    const { forumPostId } = job.data;
+    this.logger.log(
+      `[Job ${job.id}] Starting text-only AI moderation for forum post ${forumPostId}`,
+    );
+
+    const forumPost = await this.prisma.forumPost.findUnique({
+      where: { id: forumPostId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            avatarUrl: true,
+            email: true,
+            phone: true,
+            hidePhone: true,
+            hideEmail: true,
+          },
+        },
+        city: { select: { id: true, name: true } },
+        district: { select: { id: true, name: true } },
+        ward: { select: { id: true, name: true } },
+      },
+    });
+
+    if (!forumPost) {
+      this.logger.warn(
+        `[Job ${job.id}] ForumPost ${forumPostId} not found, skipping.`,
+      );
+      return { skipped: true, reason: 'FORUM_POST_NOT_FOUND' };
+    }
+
+    const result = await this.geminiService.moderateForumPost({
+      id: forumPost.id,
+      title: forumPost.title,
+      description: forumPost.detail,
+      needType: forumPost.needType,
+      needSaleType: forumPost.needSaleType,
+    });
+
+    this.logger.log(
+      `[Job ${job.id}] ForumPost moderation result for ${forumPostId}: decision=${result.decision}, confidence=${result.confidence}, reasons=${JSON.stringify(result.reasons)}`,
+    );
+
+    const moderationRecord = await this.prisma.forumPostModeration.upsert({
+      where: { forumPostId: forumPost.id },
+      create: {
+        forumPostId: forumPost.id,
+        decision: result.decision,
+        confidence: result.confidence,
+        intent: result.intent,
+        titleDescriptionMatch: result.titleDescriptionMatch,
+        communityViolation: result.communityViolation,
+        reasons: result.reasons,
+        rawResponse: result as any,
+        reviewedAt: new Date(),
+      },
+      update: {
+        decision: result.decision,
+        confidence: result.confidence,
+        intent: result.intent,
+        titleDescriptionMatch: result.titleDescriptionMatch,
+        communityViolation: result.communityViolation,
+        reasons: result.reasons,
+        rawResponse: result as any,
+        reviewedAt: new Date(),
+      },
+    });
+
+    let newStatus: ForumPostStatus = ForumPostStatus.PENDING_REVIEW;
+
+    if (result.decision === 'APPROVE') {
+      newStatus = ForumPostStatus.PUBLISHED;
+
+      const updatedPost = await this.prisma.forumPost.update({
+        where: { id: forumPost.id },
+        data: { status: newStatus },
+        include: {
+          user: {
+            select: {
+              id: true,
+              fullName: true,
+              avatarUrl: true,
+              email: true,
+              phone: true,
+              hidePhone: true,
+              hideEmail: true,
+            },
+          },
+          city: { select: { id: true, name: true } },
+          district: { select: { id: true, name: true } },
+          ward: { select: { id: true, name: true } },
+          moderation: true,
+        },
+      });
+
+      this.realtimeService.emitNewForumPost({
+        ...updatedPost,
+        user: sanitizePublicUser(updatedPost.user),
+      });
+
+      await this.notificationService.createNotification({
+        userId: forumPost.userId,
+        type: NotificationType.FORUM_POST_APPROVED,
+        title: 'Bài đăng nhu cầu của bạn đã được duyệt! 🎉',
+        content: `Bài đăng "${forumPost.title}" đã được AI kiểm duyệt thành công và đang hiển thị công khai trên mục Nhu cầu.`,
+        data: {
+          forumPostId: forumPost.id,
+          status: newStatus,
+        },
+      });
+    } else {
+      newStatus = ForumPostStatus.REJECTED;
+
+      await this.prisma.forumPost.update({
+        where: { id: forumPost.id },
+        data: { status: newStatus },
+      });
+
+      const reasonText =
+        result.reasons && result.reasons.length > 0
+          ? result.reasons.join('; ')
+          : 'Nội dung bài đăng không phù hợp với tiêu chuẩn cộng đồng Homers.';
+
+      await this.notificationService.createNotification({
+        userId: forumPost.userId,
+        type: NotificationType.FORUM_POST_REJECTED,
+        title: 'Bài đăng nhu cầu không được duyệt ⚠️',
+        content: `Bài đăng "${forumPost.title}" bị từ chối do: ${reasonText}`,
+        data: {
+          forumPostId: forumPost.id,
+          status: newStatus,
+          reasons: result.reasons,
+        },
+      });
+    }
+
+    this.realtimeService.emitForumPostModerated(forumPost.userId, {
+      forumPostId: forumPost.id,
+      status: newStatus,
+      decision: moderationRecord.decision,
+      reasons: result.reasons,
+    });
+
+    return {
+      forumPostId: forumPost.id,
+      decision: result.decision,
+      status: newStatus,
+    };
+  }
+
+  private async processListing(
+    job: Job<ModerateListingJobData>,
+  ): Promise<any> {
     const { listingId } = job.data;
-    this.logger.log(`[Job ${job.id}] Starting moderation for listing ${listingId}`);
+    this.logger.log(
+      `[Job ${job.id}] Starting moderation for listing ${listingId}`,
+    );
 
     const listing = await this.prisma.listing.findUnique({
       where: { id: listingId },
       include: {
-        images: true,
+        images: { orderBy: { createdAt: 'asc' } },
         createdBy: {
           select: {
             id: true,
@@ -44,7 +241,9 @@ export class ListingModerationProcessor extends WorkerHost {
     });
 
     if (!listing) {
-      this.logger.warn(`[Job ${job.id}] Listing ${listingId} not found, skipping.`);
+      this.logger.warn(
+        `[Job ${job.id}] Listing ${listingId} not found, skipping.`,
+      );
       return { skipped: true, reason: 'LISTING_NOT_FOUND' };
     }
 
@@ -99,12 +298,16 @@ export class ListingModerationProcessor extends WorkerHost {
         where: { id: listing.id },
         data: { status: newStatus },
         include: {
-          images: true,
+          images: { orderBy: { createdAt: 'asc' } },
           createdBy: {
             select: {
               id: true,
               fullName: true,
               avatarUrl: true,
+              email: true,
+              phone: true,
+              hidePhone: true,
+              hideEmail: true,
             },
           },
           city: true,
@@ -113,8 +316,10 @@ export class ListingModerationProcessor extends WorkerHost {
         },
       });
 
-      // Emit new listing to feed & all active clients
-      this.realtimeService.emitNewListing(updatedListing);
+      // Emit new listing to feed & all active clients (with creator privacy sanitized)
+      this.realtimeService.emitNewListing(
+        sanitizeListingCreator(updatedListing),
+      );
 
       // Send approved notification to the owner
       await this.notificationService.createNotification({

@@ -36,6 +36,7 @@ import { AiModerationModule } from './ai-moderation/ai-moderation.module';
             connection: {
               url: redisUrl,
               maxRetriesPerRequest: null,
+              enableReadyCheck: false,
               tls: redisUrl.startsWith('rediss://') ? {} : undefined,
             },
           };
@@ -53,6 +54,7 @@ import { AiModerationModule } from './ai-moderation/ai-moderation.module';
                 ? {}
                 : undefined,
             maxRetriesPerRequest: null,
+            enableReadyCheck: false,
           },
         };
       },

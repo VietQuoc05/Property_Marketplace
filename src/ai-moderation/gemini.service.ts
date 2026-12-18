@@ -2,13 +2,18 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleGenAI } from '@google/genai';
 import sharp from 'sharp';
-import { ModerationDecision, ModerationResult } from './ai-moderation.interface';
+import {
+  ForumModerationResult,
+  ModerationDecision,
+  ModerationResult,
+} from './ai-moderation.interface';
 
 @Injectable()
 export class GeminiService {
   private readonly logger = new Logger(GeminiService.name);
   private readonly aiClient: GoogleGenAI | null = null;
   private readonly modelName: string;
+  private readonly forumTextModelName: string;
 
   constructor(private readonly configService: ConfigService) {
     const apiKey =
@@ -18,6 +23,11 @@ export class GeminiService {
     this.modelName =
       this.configService.get<string>('GEMINI_MODERATION_MODEL') ||
       process.env.GEMINI_MODERATION_MODEL ||
+      'gemini-3.5-flash-lite';
+
+    this.forumTextModelName =
+      this.configService.get<string>('GEMINI_FORUM_MODERATION_MODEL') ||
+      process.env.GEMINI_FORUM_MODERATION_MODEL ||
       'gemini-3.5-flash-lite';
 
     if (apiKey && apiKey.trim().length > 0) {
@@ -224,6 +234,233 @@ Trả về BẮT BUỘC định dạng JSON chuẩn theo Schema sau:
         reasons: [
           `Lỗi hệ thống khi gọi AI kiểm duyệt: ${error?.message || 'Gemini API Error'}. Vui lòng thử lại.`,
         ],
+      };
+    }
+  }
+
+  /**
+   * Moderates text-only forum post content (title + description) without any image processing.
+   */
+  async moderateForumPost(data: {
+    id: string;
+    title: string;
+    description: string;
+    needType?: string | null;
+    needSaleType?: string | null;
+  }): Promise<ForumModerationResult> {
+    if (!this.aiClient) {
+      this.logger.warn(
+        `ForumPost ${data.id}: No GEMINI_API_KEY available. Setting to REJECT.`,
+      );
+      return {
+        decision: 'REJECT',
+        confidence: 0.5,
+        intent: 'UNKNOWN',
+        titleDescriptionMatch: false,
+        communityViolation: false,
+        reasons: [
+          'Hệ thống AI chưa được cấu hình API Key. Bài đăng bị từ chối.',
+        ],
+      };
+    }
+
+    try {
+      const prompt = `Bạn là hệ thống AI kiểm duyệt bài đăng tìm kiếm/nhu cầu bất động sản chuyên nghiệp trên diễn đàn "Homers Property".
+Bài đăng trên diễn đàn CHỈ GỒM VĂN BẢN: Tiêu đề (Title) và Mô tả chi tiết (Description).
+Nhiệm vụ của bạn là đánh giá tính hợp lệ của bài đăng theo quy trình 3 BƯỚC TUẦN TỰ sau:
+
+=== BƯỚC 1: KIỂM DUYỆT TIÊU ĐỀ (TITLE) ===
+Tiêu đề BẮT BUỘC phải liên quan đến lĩnh vực Bất động sản (cần thuê, cần mua, tìm phòng trọ, tìm căn hộ, chung cư, nhà nguyên căn, đất nền, mặt bằng, văn phòng, tìm người ở ghép, hỏi đáp khu vực sinh sống...).
+1.1. Nếu Tiêu đề vi phạm tiêu chuẩn cộng đồng (chứa từ ngữ 18+, khiêu dâm, mại dâm, bạo lực, thô tục, xúc phạm, lừa đảo, cờ bạc, cá độ):
+     -> Đánh dấu: titleValid = false, titleViolationReason = "Tiêu đề vi phạm tiêu chuẩn cộng đồng"
+1.2. Nếu Tiêu đề không liên quan đến bất động sản (ví dụ: mua bán xe máy, ô tô, điện thoại, cho vay tiền, tín dụng đen, tuyển dụng đa cấp, quảng cáo dịch vụ linh tinh ngoài bất động sản...):
+     -> Đánh dấu: titleValid = false, titleViolationReason = "Tiêu đề không liên quan đến nhu cầu bất động sản"
+1.3. Nếu Tiêu đề hợp lệ liên quan đến bất động sản:
+     -> Đánh dấu: titleValid = true, titleViolationReason = null
+
+=== BƯỚC 2: KIỂM DUYỆT MÔ TẢ CHI TIẾT (DESCRIPTION) ===
+2.1. Nếu Mô tả vi phạm tiêu chuẩn cộng đồng (chứa từ ngữ 18+, khiêu dâm, bạo lực, chửi bới, xúc phạm, lừa đảo, cờ bạc, chất cấm):
+     -> Đánh dấu: descriptionValid = false, descriptionViolationReason = "Nội dung mô tả vi phạm tiêu chuẩn cộng đồng"
+2.2. Nếu Mô tả dùng để spam, quảng cáo dịch vụ cấm hoặc rao bán/tìm kiếm sản phẩm phi bất động sản (xe cộ, điện thoại, sim số, vay vốn, cờ bạc...):
+     -> Đánh dấu: descriptionValid = false, descriptionViolationReason = "Nội dung mô tả không liên quan đến bất động sản"
+2.3. Nếu Mô tả nêu nhu cầu tìm nhà/phòng/đất/mặt bằng, ngân sách, diện tích, khu vực, tiện ích mong muốn hoặc thông tin liên hệ (SĐT, Zalo...):
+     -> Đánh dấu: descriptionValid = true, descriptionViolationReason = null
+
+=== BƯỚC 3: TÍNH NHẤT QUÁN GIỮA TIÊU ĐỀ VÀ MÔ TẢ (CHỈ XÉT KHI CẢ BƯỚC 1 VÀ 2 ĐỀU ĐẠT) ===
+Nếu Bước 1 hoặc Bước 2 bị vi phạm, BỎ QUA Bước 3.
+Chỉ khi titleValid = true VÀ descriptionValid = true mới xét:
+- Chỉ đánh dấu mâu thuẫn khi Tiêu đề và Mô tả ĐỐI NGHỊCH RÕ RÀNG VỀ LOẠI HÌNH / MỤC ĐÍCH BẤT ĐỘNG SẢN (Ví dụ: Tiêu đề ghi "Cần mua đất nền thổ cư lâu dài", nhưng Mô tả lại ghi "Cần tìm phòng trọ sinh viên ở ghép giá 1.5 triệu/tháng").
+- Nếu mâu thuẫn rõ rệt:
+  -> Đánh dấu: titleDescriptionConsistent = false, titleDescriptionMismatchReason = "Tiêu đề và nội dung mô tả mâu thuẫn nhau"
+- Nếu phù hợp hoặc bổ sung chi tiết cho nhau:
+  -> Đánh dấu: titleDescriptionConsistent = true, titleDescriptionMismatchReason = null
+
+=== QUY TẮC KẾT LUẬN (DECISION & REASONS) ===
+- Nếu có bất kỳ lý do vi phạm nào ở trên:
+  * decision = "REJECT"
+  * reasons = mảng chứa đúng các chuỗi lý do vi phạm đã xác định (ngắn gọn, rõ ràng).
+- Nếu không có vi phạm nào:
+  * decision = "APPROVE"
+  * reasons = []
+
+THÔNG TIN BÀI ĐĂNG CẦN DUYỆT:
+- Tiêu đề: ${data.title}
+- Mô tả chi tiết: ${data.description}
+- Hình thức nhu cầu: ${data.needSaleType === 'SALE' ? 'Cần mua' : data.needSaleType === 'RENT' ? 'Cần thuê' : 'Không chỉ định'}
+- Loại bất động sản: ${data.needType || 'Không chỉ định'}
+
+YÊU CẦU ĐẦU RA:
+Trả về BẮT BUỘC định dạng JSON chuẩn theo Schema sau:
+{
+  "titleValid": boolean,
+  "titleViolationReason": string | null,
+  "descriptionValid": boolean,
+  "descriptionViolationReason": string | null,
+  "titleDescriptionConsistent": boolean,
+  "titleDescriptionMismatchReason": string | null,
+  "decision": "APPROVE" | "REJECT",
+  "confidence": number,
+  "intent": "RENT" | "ROOMMATE" | "BUY_SELL" | "UNKNOWN",
+  "reasons": string[]
+}`;
+
+      const candidateTextModels = [
+        this.forumTextModelName,
+        'gemini-3.5-flash-lite',
+        'gemini-3.1-flash-lite',
+        'gemma-4-26b-a4b-it',
+      ].filter((m, i, arr) => m && arr.indexOf(m) === i);
+
+      let response: any = null;
+      let lastError: any = null;
+
+      for (const model of candidateTextModels) {
+        try {
+          const isGemma = model.toLowerCase().includes('gemma');
+          response = await this.aiClient.models.generateContent({
+            model,
+            contents: prompt,
+            config: isGemma
+              ? { temperature: 0.1 }
+              : {
+                  responseMimeType: 'application/json',
+                  temperature: 0.1,
+                },
+          });
+          if (response?.text) {
+            break;
+          }
+        } catch (err: any) {
+          lastError = err;
+          this.logger.warn(
+            `Text moderation model ${model} failed, attempting next fallback model: ${err?.message || err}`,
+          );
+        }
+      }
+
+      if (!response?.text) {
+        throw lastError || new Error('No response from any text AI model');
+      }
+
+      return this.parseForumModerationResponse(response.text || '');
+    } catch (error: any) {
+      this.logger.error(
+        `AI forum moderation error for post ${data.id}: ${error?.message || error}`,
+      );
+      return {
+        decision: 'REJECT',
+        confidence: 0.5,
+        intent: 'UNKNOWN',
+        titleDescriptionMatch: false,
+        communityViolation: false,
+        reasons: [
+          `Lỗi hệ thống khi gọi AI kiểm duyệt: ${error?.message || 'AI Error'}. Vui lòng thử lại.`,
+        ],
+      };
+    }
+  }
+
+  private parseForumModerationResponse(text: string): ForumModerationResult {
+    try {
+      let cleanJson = text
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      const firstBrace = cleanJson.indexOf('{');
+      const lastBrace = cleanJson.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        cleanJson = cleanJson.slice(firstBrace, lastBrace + 1);
+      }
+
+      const parsed = JSON.parse(cleanJson);
+      const reasons: string[] = [];
+
+      if (parsed.titleValid === false && parsed.titleViolationReason) {
+        reasons.push(parsed.titleViolationReason);
+      }
+
+      if (
+        parsed.descriptionValid === false &&
+        parsed.descriptionViolationReason
+      ) {
+        reasons.push(parsed.descriptionViolationReason);
+      }
+
+      if (
+        parsed.titleValid !== false &&
+        parsed.descriptionValid !== false &&
+        parsed.titleDescriptionConsistent === false &&
+        parsed.titleDescriptionMismatchReason
+      ) {
+        reasons.push(parsed.titleDescriptionMismatchReason);
+      }
+
+      if (reasons.length === 0 && parsed.decision === 'REJECT') {
+        if (Array.isArray(parsed.reasons) && parsed.reasons.length > 0) {
+          reasons.push(...parsed.reasons);
+        } else {
+          reasons.push('Nội dung không phù hợp với tiêu chuẩn kiểm duyệt');
+        }
+      }
+
+      const uniqueReasons = Array.from(new Set(reasons));
+      const decision: ModerationDecision =
+        uniqueReasons.length === 0 && parsed.decision === 'APPROVE'
+          ? 'APPROVE'
+          : 'REJECT';
+
+      const validIntents = ['RENT', 'ROOMMATE', 'BUY_SELL', 'UNKNOWN'];
+      const intent = validIntents.includes(parsed.intent)
+        ? parsed.intent
+        : 'UNKNOWN';
+
+      const hasCommunityViolation = uniqueReasons.some((r) =>
+        r.toLowerCase().includes('tiêu chuẩn cộng đồng'),
+      );
+
+      return {
+        decision,
+        confidence:
+          typeof parsed.confidence === 'number' ? parsed.confidence : 0.95,
+        intent,
+        titleDescriptionMatch: parsed.titleDescriptionConsistent !== false,
+        communityViolation: hasCommunityViolation,
+        reasons: uniqueReasons,
+      };
+    } catch (parseErr) {
+      this.logger.error(
+        `Failed to parse forum AI moderation response: "${text}"`,
+        parseErr,
+      );
+      return {
+        decision: 'REJECT',
+        confidence: 0.5,
+        intent: 'UNKNOWN',
+        titleDescriptionMatch: false,
+        communityViolation: false,
+        reasons: ['Không thể phân tích phản hồi từ AI kiểm duyệt.'],
       };
     }
   }

@@ -4,9 +4,17 @@ import { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
-import { MODERATION_QUEUE, MODERATE_LISTING_JOB } from './ai-moderation.constants';
-import { ModerateListingJobData } from './ai-moderation.interface';
+import {
+  MODERATION_QUEUE,
+  MODERATE_FORUM_POST_JOB,
+  MODERATE_LISTING_JOB,
+} from './ai-moderation.constants';
+import {
+  ModerateForumPostJobData,
+  ModerateListingJobData,
+} from './ai-moderation.interface';
 import { ListingStatus, NotificationType } from '@prisma/client';
+import { sanitizeListingCreator } from '../user/utils/user-privacy.util';
 
 @Injectable()
 export class AiModerationService {
@@ -14,14 +22,16 @@ export class AiModerationService {
 
   constructor(
     @InjectQueue(MODERATION_QUEUE)
-    private readonly moderationQueue: Queue<ModerateListingJobData>,
+    private readonly moderationQueue: Queue<
+      ModerateListingJobData | ModerateForumPostJobData
+    >,
     private readonly prisma: PrismaService,
     private readonly realtimeService: RealtimeService,
     private readonly notificationService: NotificationService,
   ) {}
 
   /**
-   * Adds a listing to the moderation queue
+   * Adds a listing to the BullMQ Redis moderation queue
    */
   async enqueueModeration(listingId: string) {
     this.logger.log(`Enqueueing moderation job for listing: ${listingId}`);
@@ -34,10 +44,58 @@ export class AiModerationService {
           type: 'exponential',
           delay: 5000,
         },
-        removeOnComplete: 100,
-        removeOnFail: 500,
+        removeOnComplete: true,
+        removeOnFail: 100,
       },
     );
+  }
+
+  /**
+   * Adds a forum post to the BullMQ Upstash Redis moderation queue
+   */
+  async enqueueForumPostModeration(forumPostId: string) {
+    this.logger.log(
+      `Enqueueing forum post moderation job into Redis queue: ${forumPostId}`,
+    );
+    return this.moderationQueue.add(
+      MODERATE_FORUM_POST_JOB,
+      { forumPostId },
+      {
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 5000,
+        },
+        removeOnComplete: true,
+        removeOnFail: 100,
+      },
+    );
+  }
+
+  /**
+   * Retrieves the moderation status and history of a forum post
+   */
+  async getForumPostModerationResult(forumPostId: string) {
+    const post = await this.prisma.forumPost.findUnique({
+      where: { id: forumPostId },
+      select: {
+        id: true,
+        status: true,
+        title: true,
+        moderation: true,
+      },
+    });
+
+    if (!post) {
+      throw new NotFoundException(`ForumPost with ID ${forumPostId} not found`);
+    }
+
+    return {
+      forumPostId: post.id,
+      status: post.status,
+      title: post.title,
+      moderation: post.moderation,
+    };
   }
 
   /**
@@ -73,12 +131,16 @@ export class AiModerationService {
     const listing = await this.prisma.listing.findUnique({
       where: { id: listingId },
       include: {
-        images: true,
+        images: { orderBy: { createdAt: 'asc' } },
         createdBy: {
           select: {
             id: true,
             fullName: true,
             avatarUrl: true,
+            email: true,
+            phone: true,
+            hidePhone: true,
+            hideEmail: true,
           },
         },
         city: true,
@@ -117,10 +179,12 @@ export class AiModerationService {
       },
     });
 
-    this.realtimeService.emitNewListing({
-      ...listing,
-      status: ListingStatus.PUBLISHED,
-    });
+    this.realtimeService.emitNewListing(
+      sanitizeListingCreator({
+        ...listing,
+        status: ListingStatus.PUBLISHED,
+      }),
+    );
 
     await this.notificationService.createNotification({
       userId: listing.createdById,
@@ -167,13 +231,19 @@ export class AiModerationService {
         titleDescriptionMatch: false,
         imagesMatch: false,
         communityViolation: false,
-        reasons: reasons.length > 0 ? reasons : ['Từ chối thủ công bởi Quản trị viên'],
+        reasons:
+          reasons.length > 0
+            ? reasons
+            : ['Từ chối thủ công bởi Quản trị viên'],
         reviewedAt: new Date(),
       },
       update: {
         decision: 'REJECT',
         confidence: 1.0,
-        reasons: reasons.length > 0 ? reasons : ['Từ chối thủ công bởi Quản trị viên'],
+        reasons:
+          reasons.length > 0
+            ? reasons
+            : ['Từ chối thủ công bởi Quản trị viên'],
         reviewedAt: new Date(),
       },
     });

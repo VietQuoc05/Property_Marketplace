@@ -3,8 +3,10 @@ import {
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
-import { NeedType, NeedSaleType } from '@prisma/client';
+import { ForumPostStatus, NeedType, NeedSaleType, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { AiModerationService } from '../ai-moderation/ai-moderation.service';
+import { RealtimeService } from '../realtime/realtime.service';
 import { CreateForumPostDto } from './dto/create-forum-post.dto';
 import { sanitizePublicUser } from '../user/utils/user-privacy.util';
 
@@ -16,15 +18,38 @@ interface FindAllForumPostsQuery {
   needSaleType?: NeedSaleType;
 }
 
+const forumPostInclude = Prisma.validator<Prisma.ForumPostInclude>()({
+  user: {
+    select: {
+      id: true,
+      fullName: true,
+      avatarUrl: true,
+      email: true,
+      phone: true,
+      hidePhone: true,
+      hideEmail: true,
+    },
+  },
+  city: { select: { id: true, name: true } },
+  district: { select: { id: true, name: true } },
+  ward: { select: { id: true, name: true } },
+  moderation: true,
+});
+
 @Injectable()
 export class ForumService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly moderationService: AiModerationService,
+    private readonly realtimeService: RealtimeService,
+  ) {}
 
   async create(userId: string, dto: CreateForumPostDto) {
     const created = await this.prisma.forumPost.create({
       data: {
         title: dto.title.trim(),
         detail: dto.detail.trim(),
+        status: ForumPostStatus.PENDING_REVIEW,
         userId,
         needType: dto.needType || null,
         needSaleType: dto.needSaleType || null,
@@ -32,23 +57,11 @@ export class ForumService {
         districtId: dto.districtId || null,
         wardId: dto.wardId || null,
       },
-      include: {
-        user: {
-          select: {
-            id: true,
-            fullName: true,
-            avatarUrl: true,
-            email: true,
-            phone: true,
-            hidePhone: true,
-            hideEmail: true,
-          },
-        },
-        city: { select: { id: true, name: true } },
-        district: { select: { id: true, name: true } },
-        ward: { select: { id: true, name: true } },
-      },
+      include: forumPostInclude,
     });
+
+    // Enqueue forum post for text-only AI content moderation via Upstash Redis BullMQ
+    await this.moderationService.enqueueForumPostModeration(created.id);
 
     return {
       ...created,
@@ -57,7 +70,9 @@ export class ForumService {
   }
 
   async findAll(query?: FindAllForumPostsQuery) {
-    const where: any = {};
+    const where: Prisma.ForumPostWhereInput = {
+      status: ForumPostStatus.PUBLISHED,
+    };
     if (query?.cityId) where.cityId = query.cityId;
     if (query?.districtId) where.districtId = query.districtId;
     if (query?.wardId) where.wardId = query.wardId;
@@ -69,22 +84,24 @@ export class ForumService {
       orderBy: {
         createdAt: 'desc',
       },
-      include: {
-        user: {
-          select: {
-            id: true,
-            fullName: true,
-            avatarUrl: true,
-            email: true,
-            phone: true,
-            hidePhone: true,
-            hideEmail: true,
-          },
-        },
-        city: { select: { id: true, name: true } },
-        district: { select: { id: true, name: true } },
-        ward: { select: { id: true, name: true } },
+      include: forumPostInclude,
+    });
+
+    return posts.map((post) => ({
+      ...post,
+      user: sanitizePublicUser(post.user),
+    }));
+  }
+
+  async findMyPosts(userId: string) {
+    const posts = await this.prisma.forumPost.findMany({
+      where: {
+        userId,
       },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      include: forumPostInclude,
     });
 
     return posts.map((post) => ({
@@ -96,22 +113,7 @@ export class ForumService {
   async findOne(id: string) {
     const post = await this.prisma.forumPost.findUnique({
       where: { id },
-      include: {
-        user: {
-          select: {
-            id: true,
-            fullName: true,
-            avatarUrl: true,
-            email: true,
-            phone: true,
-            hidePhone: true,
-            hideEmail: true,
-          },
-        },
-        city: { select: { id: true, name: true } },
-        district: { select: { id: true, name: true } },
-        ward: { select: { id: true, name: true } },
-      },
+      include: forumPostInclude,
     });
 
     if (!post) {
@@ -140,6 +142,8 @@ export class ForumService {
     await this.prisma.forumPost.delete({
       where: { id },
     });
+
+    this.realtimeService.emitForumPostDeleted(id);
 
     return { success: true, message: 'Đã xóa bài đăng thành công' };
   }

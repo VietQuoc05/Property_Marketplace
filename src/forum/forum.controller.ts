@@ -35,7 +35,19 @@ export class ForumController {
     @Query('needType') needType?: NeedType,
     @Query('needSaleType') needSaleType?: NeedSaleType,
   ) {
-    return this.forumService.findAll({ cityId, districtId, wardId, needType, needSaleType });
+    return this.forumService.findAll({
+      cityId,
+      districtId,
+      wardId,
+      needType,
+      needSaleType,
+    });
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  findMyPosts(@CurrentUser('id') userId: string) {
+    return this.forumService.findMyPosts(userId);
   }
 
   @Get(':id')

@@ -166,4 +166,41 @@ export class RealtimeService {
       this.logger.error('Failed to emit notification:unread_count', err);
     }
   }
+
+  // 6. Forum Posts & AI Moderation
+  emitNewForumPost(post: any) {
+    try {
+      this.gateway.server.emit('forum_post:created', post);
+    } catch (err) {
+      this.logger.error('Failed to emit forum_post:created', err);
+    }
+  }
+
+  emitForumPostModerated(
+    userId: string,
+    data: {
+      forumPostId: string;
+      status: string;
+      decision: string;
+      reasons: string[];
+    },
+  ) {
+    try {
+      this.gateway.server.to(`user:${userId}`).emit('forum_post:moderated', data);
+      this.gateway.server.emit('forum_post:status_changed', {
+        forumPostId: data.forumPostId,
+        status: data.status,
+      });
+    } catch (err) {
+      this.logger.error('Failed to emit forum_post:moderated', err);
+    }
+  }
+
+  emitForumPostDeleted(forumPostId: string) {
+    try {
+      this.gateway.server.emit('forum_post:deleted', { forumPostId });
+    } catch (err) {
+      this.logger.error('Failed to emit forum_post:deleted', err);
+    }
+  }
 }
