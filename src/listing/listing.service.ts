@@ -51,6 +51,12 @@ export class ListingService {
   ) {}
 
   async create(userId: string, dto: CreateListingDto, imageUrls?: string[]) {
+    if (imageUrls && imageUrls.length > 10) {
+      throw new BadRequestException(
+        'Mỗi tin đăng chỉ được tải lên tối đa 10 ảnh',
+      );
+    }
+
     if (dto.isDealable && dto.saleType === 'RENT') {
       throw new BadRequestException('isDealable chỉ áp dụng cho listing bán');
     }

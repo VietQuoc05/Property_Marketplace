@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -26,6 +27,8 @@ import { ParseArrayPipe } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
+const MAX_LISTING_IMAGES = 10;
+
 @Controller('listings')
 export class ListingController {
   constructor(
@@ -35,12 +38,18 @@ export class ListingController {
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  @UseInterceptors(FilesInterceptor('files', 20))
+  @UseInterceptors(FilesInterceptor('files', MAX_LISTING_IMAGES))
   async create(
     @CurrentUser() user: { id: string },
     @Body() dto: CreateListingDto,
     @UploadedFiles() files: Express.Multer.File[],
   ) {
+    if (files && files.length > MAX_LISTING_IMAGES) {
+      throw new BadRequestException(
+        `Mỗi tin đăng chỉ được tải lên tối đa ${MAX_LISTING_IMAGES} ảnh`,
+      );
+    }
+
     const imageUrls = files
       ? await Promise.all(
           files.map((file) => this.storageService.uploadListingImage(file)),
@@ -111,7 +120,7 @@ export class ListingController {
   }
 
   @Post(':id/images')
-  @UseInterceptors(FilesInterceptor('files', 20))
+  @UseInterceptors(FilesInterceptor('files', MAX_LISTING_IMAGES))
   @UseGuards(JwtAuthGuard)
   async uploadImages(
     @Param('id') id: string,
@@ -123,6 +132,13 @@ export class ListingController {
 
     if (!listing || listing.createdById !== user.id) {
       throw new ForbiddenException('You are not the owner of this listing');
+    }
+
+    const existingCount = listing.images?.length || 0;
+    if (existingCount + (files?.length || 0) > MAX_LISTING_IMAGES) {
+      throw new BadRequestException(
+        `Mỗi tin đăng chỉ được có tối đa ${MAX_LISTING_IMAGES} ảnh`,
+      );
     }
 
     const imageUrls = await Promise.all(
