@@ -44,6 +44,8 @@ export class ListingController {
     @Body() dto: CreateListingDto,
     @UploadedFiles() files: Express.Multer.File[],
   ) {
+    await this.listingService.assertCanCreateListing(user.id);
+
     if (files && files.length > MAX_LISTING_IMAGES) {
       throw new BadRequestException(
         `Mỗi tin đăng chỉ được tải lên tối đa ${MAX_LISTING_IMAGES} ảnh`,
@@ -73,6 +75,12 @@ export class ListingController {
     );
 
     return this.listingService.findAll(query, parsedAmenities);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('creation-status')
+  getCreationStatus(@CurrentUser() user: { id: string }) {
+    return this.listingService.getCreationStatus(user.id);
   }
 
   @UseGuards(JwtAuthGuard)

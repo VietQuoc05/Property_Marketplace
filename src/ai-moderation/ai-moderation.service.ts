@@ -28,6 +28,9 @@ import { sanitizeListingCreator } from '../user/utils/user-privacy.util';
 @Injectable()
 export class AiModerationService {
   private readonly logger = new Logger(AiModerationService.name);
+  private static readonly VIOLATION_WINDOW_MS = 72 * 60 * 60 * 1000;
+  private static readonly BAN_DURATION_MS = 72 * 60 * 60 * 1000;
+  private static readonly MAX_VIOLATIONS_BEFORE_BAN = 3;
 
   constructor(
     @InjectQueue(MODERATION_QUEUE)
@@ -306,6 +309,214 @@ export class AiModerationService {
   }
 
   /**
+   * Returns true if rejection reasons came from a temporary AI/system outage rather than user policy violation.
+   */
+  public isSystemModerationError(reasons?: string[]): boolean {
+    if (!Array.isArray(reasons) || reasons.length === 0) return false;
+    return reasons.some((r) => {
+      const lower = String(r || '').toLowerCase();
+      return (
+        lower.includes('lỗi hệ thống') ||
+        lower.includes('quá tải tạm thời') ||
+        lower.includes('sự cố tạm thời') ||
+        lower.includes('503') ||
+        lower.includes('unavailable') ||
+        lower.includes('high demand') ||
+        lower.includes('chưa được cấu hình api key') ||
+        lower.includes('không thể phân tích phản hồi')
+      );
+    });
+  }
+
+  /**
+   * Records a listing moderation violation in the 72h rolling window.
+   * If the user reaches >= 3 violations within 72h, locks listing creation for 72h.
+   */
+  async recordListingViolation(
+    userId: string,
+    listingId: string,
+    reasons: string[] = [],
+  ) {
+    if (this.isSystemModerationError(reasons)) {
+      return { skipped: true, reason: 'SYSTEM_AI_ERROR' };
+    }
+
+    const now = new Date();
+    const windowStart = new Date(
+      now.getTime() - AiModerationService.VIOLATION_WINDOW_MS,
+    );
+
+    // Avoid double-counting the same listing if retried within 72h
+    const existingForListing = await this.prisma.listingViolation.findFirst({
+      where: {
+        userId,
+        listingId,
+        createdAt: { gte: windowStart },
+      },
+      select: { id: true },
+    });
+
+    if (!existingForListing) {
+      await this.prisma.listingViolation.create({
+        data: {
+          userId,
+          listingId,
+          reasons,
+        },
+      });
+    }
+
+    const recentViolationCount = await this.prisma.listingViolation.count({
+      where: {
+        userId,
+        createdAt: { gte: windowStart },
+      },
+    });
+
+    if (recentViolationCount >= AiModerationService.MAX_VIOLATIONS_BEFORE_BAN) {
+      const bannedUntil = new Date(
+        now.getTime() + AiModerationService.BAN_DURATION_MS,
+      );
+
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { listingBannedUntil: bannedUntil },
+      });
+
+      const unlockTimeText = bannedUntil.toLocaleString('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        hour: '2-digit',
+        minute: '2-digit',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      });
+
+      await this.notificationService.createNotification({
+        userId,
+        type: NotificationType.LISTING_REJECTED,
+        title: 'Tính năng đăng tin tạm thời bị khóa 72 giờ ⚠️',
+        content: `Tài khoản của bạn đã có ${recentViolationCount} tin đăng vi phạm kiểm duyệt trong vòng 72 giờ. Tính năng đăng tin sẽ tạm khóa đến ${unlockTimeText}.`,
+        data: {
+          listingId,
+          bannedUntil: bannedUntil.toISOString(),
+          violationCount: recentViolationCount,
+        },
+      });
+
+      this.logger.warn(
+        `User ${userId} reached ${recentViolationCount} listing violations in 72h -> banned from creating listings until ${bannedUntil.toISOString()}`,
+      );
+
+      return {
+        violationCount72h: recentViolationCount,
+        isBanned: true,
+        bannedUntil,
+      };
+    }
+
+    return {
+      violationCount72h: recentViolationCount,
+      isBanned: false,
+      bannedUntil: null,
+    };
+  }
+
+  /**
+   * Records a forum post moderation violation in the 72h rolling window.
+   * If the user reaches >= 3 violations within 72h, locks forum posting for 72h.
+   */
+  async recordForumViolation(
+    userId: string,
+    forumPostId: string,
+    reasons: string[] = [],
+  ) {
+    if (this.isSystemModerationError(reasons)) {
+      return { skipped: true, reason: 'SYSTEM_AI_ERROR' };
+    }
+
+    const now = new Date();
+    const windowStart = new Date(
+      now.getTime() - AiModerationService.VIOLATION_WINDOW_MS,
+    );
+
+    // Avoid double-counting the same forum post if retried within 72h
+    const existingForPost = await this.prisma.forumViolation.findFirst({
+      where: {
+        userId,
+        forumPostId,
+        createdAt: { gte: windowStart },
+      },
+      select: { id: true },
+    });
+
+    if (!existingForPost) {
+      await this.prisma.forumViolation.create({
+        data: {
+          userId,
+          forumPostId,
+          reasons,
+        },
+      });
+    }
+
+    const recentViolationCount = await this.prisma.forumViolation.count({
+      where: {
+        userId,
+        createdAt: { gte: windowStart },
+      },
+    });
+
+    if (recentViolationCount >= AiModerationService.MAX_VIOLATIONS_BEFORE_BAN) {
+      const bannedUntil = new Date(
+        now.getTime() + AiModerationService.BAN_DURATION_MS,
+      );
+
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { forumBannedUntil: bannedUntil },
+      });
+
+      const unlockTimeText = bannedUntil.toLocaleString('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        hour: '2-digit',
+        minute: '2-digit',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      });
+
+      await this.notificationService.createNotification({
+        userId,
+        type: NotificationType.FORUM_POST_REJECTED,
+        title: 'Tính năng đăng tin diễn đàn tạm thời bị khóa 72 giờ ⚠️',
+        content: `Tài khoản của bạn đã có ${recentViolationCount} bài đăng diễn đàn vi phạm kiểm duyệt trong vòng 72 giờ. Tính năng đăng tin trên diễn đàn sẽ tạm khóa đến ${unlockTimeText}.`,
+        data: {
+          forumPostId,
+          bannedUntil: bannedUntil.toISOString(),
+          violationCount: recentViolationCount,
+        },
+      });
+
+      this.logger.warn(
+        `User ${userId} reached ${recentViolationCount} forum violations in 72h -> banned from forum posting until ${bannedUntil.toISOString()}`,
+      );
+
+      return {
+        violationCount72h: recentViolationCount,
+        isBanned: true,
+        bannedUntil,
+      };
+    }
+
+    return {
+      violationCount72h: recentViolationCount,
+      isBanned: false,
+      bannedUntil: null,
+    };
+  }
+
+  /**
    * Manually reject a listing (e.g. by Admin)
    */
   async manualReject(listingId: string, reasons: string[] = []) {
@@ -363,6 +574,12 @@ export class AiModerationService {
       decision: 'REJECT',
       reasons,
     });
+
+    await this.recordListingViolation(
+      listing.createdById,
+      listing.id,
+      reasons.length > 0 ? reasons : ['Từ chối thủ công bởi Quản trị viên'],
+    );
 
     return updated;
   }

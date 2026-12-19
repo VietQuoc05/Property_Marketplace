@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
 import { GeminiService } from './gemini.service';
+import { AiModerationService } from './ai-moderation.service';
 import {
   MODERATE_FORUM_POST_JOB,
   MODERATION_QUEUE,
@@ -44,6 +45,7 @@ export class ListingModerationProcessor extends WorkerHost {
   constructor(
     private readonly prisma: PrismaService,
     private readonly geminiService: GeminiService,
+    private readonly moderationService: AiModerationService,
     private readonly realtimeService: RealtimeService,
     private readonly notificationService: NotificationService,
   ) {
@@ -103,6 +105,7 @@ export class ListingModerationProcessor extends WorkerHost {
     const isFinalAttempt = currentAttempt >= maxAttempts;
 
     let result: ForumModerationResult;
+    let isTransientFailure = false;
     try {
       result = await this.geminiService.moderateForumPost({
         id: forumPost.id,
@@ -119,6 +122,7 @@ export class ListingModerationProcessor extends WorkerHost {
         throw err;
       }
 
+      isTransientFailure = true;
       this.logger.error(
         `[Job ${job.id}] Exhausted all ${maxAttempts} BullMQ attempts for forum post ${forumPostId}: ${err?.message || err}`,
       );
@@ -190,6 +194,12 @@ export class ListingModerationProcessor extends WorkerHost {
         },
       });
 
+      // Start 24h forum posting cooldown only when a post is actually PUBLISHED
+      await this.prisma.user.update({
+        where: { id: forumPost.userId },
+        data: { lastForumPostAt: new Date() },
+      });
+
       this.realtimeService.emitNewForumPost({
         ...updatedPost,
         user: sanitizePublicUser(updatedPost.user),
@@ -229,6 +239,15 @@ export class ListingModerationProcessor extends WorkerHost {
           reasons: result.reasons,
         },
       });
+
+      // Record genuine forum violation (3 violations within 72h -> 72h forum posting ban)
+      if (!isTransientFailure) {
+        await this.moderationService.recordForumViolation(
+          forumPost.userId,
+          forumPost.id,
+          result.reasons,
+        );
+      }
     }
 
     this.realtimeService.emitForumPostModerated(forumPost.userId, {
@@ -283,6 +302,7 @@ export class ListingModerationProcessor extends WorkerHost {
 
     // Call Gemini for content moderation (rethrows transient 503/429 errors to BullMQ until final attempt)
     let result: ModerationResult;
+    let isTransientFailure = false;
     try {
       result = await this.geminiService.moderateListing({
         id: listing.id,
@@ -300,6 +320,7 @@ export class ListingModerationProcessor extends WorkerHost {
         throw err;
       }
 
+      isTransientFailure = true;
       this.logger.error(
         `[Job ${job.id}] Exhausted all ${maxAttempts} BullMQ attempts for listing ${listingId}: ${err?.message || err}`,
       );
@@ -416,6 +437,15 @@ export class ListingModerationProcessor extends WorkerHost {
           reasons: result.reasons,
         },
       });
+
+      // Record genuine policy violation (3 violations within 72h -> 72h listing ban)
+      if (!isTransientFailure) {
+        await this.moderationService.recordListingViolation(
+          listing.createdById,
+          listing.id,
+          result.reasons,
+        );
+      }
     }
 
     // Emit realtime status update to the author and subscribers

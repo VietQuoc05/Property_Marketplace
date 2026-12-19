@@ -44,6 +44,12 @@ export class ForumController {
     });
   }
 
+  @Get('posting-status')
+  @UseGuards(JwtAuthGuard)
+  getPostingStatus(@CurrentUser('id') userId: string) {
+    return this.forumService.getPostingStatus(userId);
+  }
+
   @Get('me')
   @UseGuards(JwtAuthGuard)
   findMyPosts(@CurrentUser('id') userId: string) {

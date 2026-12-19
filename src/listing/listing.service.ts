@@ -44,13 +44,102 @@ const listingInclude = Prisma.validator<Prisma.ListingInclude>()({
 
 @Injectable()
 export class ListingService {
+  private static readonly VIOLATION_WINDOW_MS = 72 * 60 * 60 * 1000;
+  private static readonly MAX_VIOLATIONS_BEFORE_BAN = 3;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtimeService: RealtimeService,
     private readonly moderationService: AiModerationService,
   ) {}
 
+  private formatRemainingDuration(remainingMs: number): string {
+    const totalMinutes = Math.max(1, Math.ceil(remainingMs / (60 * 1000)));
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    if (hours > 0 && minutes > 0) {
+      return `${hours} giờ ${minutes} phút`;
+    }
+    if (hours > 0) {
+      return `${hours} giờ`;
+    }
+    return `${minutes} phút`;
+  }
+
+  async getCreationStatus(userId: string) {
+    const now = new Date();
+    const windowStart = new Date(
+      now.getTime() - ListingService.VIOLATION_WINDOW_MS,
+    );
+
+    const [user, recentViolationCount] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { listingBannedUntil: true },
+      }),
+      this.prisma.listingViolation.count({
+        where: {
+          userId,
+          createdAt: { gte: windowStart },
+        },
+      }),
+    ]);
+
+    const bannedUntil =
+      user?.listingBannedUntil && user.listingBannedUntil > now
+        ? user.listingBannedUntil
+        : null;
+
+    if (bannedUntil) {
+      const remainingMs = bannedUntil.getTime() - now.getTime();
+      const unlockTimeText = bannedUntil.toLocaleString('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        hour: '2-digit',
+        minute: '2-digit',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      });
+
+      return {
+        canCreate: false,
+        isBanned: true,
+        bannedUntil: bannedUntil.toISOString(),
+        remainingMs,
+        recentViolationCount,
+        maxViolations: ListingService.MAX_VIOLATIONS_BEFORE_BAN,
+        windowHours: 72,
+        banDurationHours: 72,
+        message: `Tính năng đăng tin của bạn đang tạm khóa do có từ 3 tin vi phạm kiểm duyệt trong 72 giờ. Bạn có thể đăng tin lại sau ${this.formatRemainingDuration(remainingMs)} (lúc ${unlockTimeText}).`,
+      };
+    }
+
+    return {
+      canCreate: true,
+      isBanned: false,
+      bannedUntil: null,
+      remainingMs: 0,
+      recentViolationCount,
+      maxViolations: ListingService.MAX_VIOLATIONS_BEFORE_BAN,
+      windowHours: 72,
+      banDurationHours: 72,
+      message: null,
+    };
+  }
+
+  async assertCanCreateListing(userId: string) {
+    const status = await this.getCreationStatus(userId);
+    if (!status.canCreate) {
+      throw new ForbiddenException(
+        status.message ||
+          'Tính năng đăng tin của bạn đang tạm thời bị khóa trong 72 giờ.',
+      );
+    }
+  }
+
   async create(userId: string, dto: CreateListingDto, imageUrls?: string[]) {
+    await this.assertCanCreateListing(userId);
+
     if (imageUrls && imageUrls.length > 10) {
       throw new BadRequestException(
         'Mỗi tin đăng chỉ được tải lên tối đa 10 ảnh',
