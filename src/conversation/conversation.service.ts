@@ -297,7 +297,11 @@ export class ConversationService {
       if (lastMsg && lastMsg.senderId !== userId) {
         const lastMsgTime = new Date(lastMsg.sentAt).getTime();
         const lastReadTime = p.lastReadAt ? new Date(p.lastReadAt).getTime() : 0;
-        const isUnread = lastMsgTime > lastReadTime;
+        const deletedTime = (p as any).deletedAt
+          ? new Date((p as any).deletedAt).getTime()
+          : 0;
+        const effectiveReadTime = Math.max(lastReadTime, deletedTime);
+        const isUnread = lastMsgTime > effectiveReadTime;
         const isAfterSince = !sinceTime || lastMsgTime > sinceTime;
         if (isUnread && isAfterSince) {
           count++;
@@ -377,11 +381,36 @@ export class ConversationService {
     });
 
     const mapped = conversations
-      .filter((conversation) => (conversation.messages && conversation.messages.length > 0) || conversation.type === 'CONTRACT')
       .map((conversation) => {
-        const lastMsg = conversation.messages && conversation.messages.length > 0
-          ? conversation.messages[conversation.messages.length - 1]
-          : null;
+        const myParticipant = conversation.participants.find(
+          (p) => p.userId === userId,
+        );
+        const deletedAtMs = myParticipant?.deletedAt
+          ? new Date(myParticipant.deletedAt).getTime()
+          : 0;
+
+        const visibleMessages = (conversation.messages || []).filter((msg) =>
+          deletedAtMs > 0
+            ? new Date(msg.sentAt).getTime() > deletedAtMs
+            : true,
+        );
+
+        // If user deleted this conversation, hide it completely until a new message arrives after deletedAt
+        if (deletedAtMs > 0 && visibleMessages.length === 0) {
+          return null;
+        }
+        if (
+          deletedAtMs === 0 &&
+          visibleMessages.length === 0 &&
+          conversation.type !== 'CONTRACT'
+        ) {
+          return null;
+        }
+
+        const lastMsg =
+          visibleMessages.length > 0
+            ? visibleMessages[visibleMessages.length - 1]
+            : null;
 
         return {
           id: conversation.id,
@@ -408,11 +437,12 @@ export class ConversationService {
               isArchived: p.isArchived || false,
             };
           }),
-          isArchived: conversation.participants.find((p) => p.userId === userId)?.isArchived || false,
+          isArchived: myParticipant?.isArchived || false,
           lastMessage: lastMsg ? formatMessageDto(lastMsg) : null,
           createdAt: conversation.createdAt.toISOString(),
         };
-      });
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
 
     // Sort by latest message sentAt or conversation createdAt descending
     return mapped.sort((a, b) => {
@@ -455,6 +485,49 @@ export class ConversationService {
     });
 
     return { success: true, isArchived: updated.isArchived };
+  }
+
+  async deleteConversation(
+    conversationId: string,
+    userId: string,
+  ): Promise<{ success: boolean; conversationId: string }> {
+    const participant = await this.prisma.conversationParticipant.findUnique({
+      where: {
+        conversationId_userId: {
+          conversationId,
+          userId,
+        },
+      },
+    });
+
+    if (!participant) {
+      throw new ForbiddenException(
+        'You are not a participant of this conversation',
+      );
+    }
+
+    const now = new Date();
+    await this.prisma.conversationParticipant.update({
+      where: {
+        conversationId_userId: {
+          conversationId,
+          userId,
+        },
+      },
+      data: {
+        deletedAt: now,
+        lastReadAt: now,
+        isArchived: false,
+      },
+    });
+
+    this.getUnreadCount(userId)
+      .then(({ unreadCount }) => {
+        this.realtimeService.emitUnreadMessagesCount(userId, unreadCount);
+      })
+      .catch(() => null);
+
+    return { success: true, conversationId };
   }
 
   async findOne(
@@ -524,10 +597,10 @@ export class ConversationService {
       throw new NotFoundException('Conversation not found');
     }
 
-    const isParticipant = conversation.participants.some(
+    const myParticipant = conversation.participants.find(
       (p) => p.userId === userId,
     );
-    if (!isParticipant) {
+    if (!myParticipant) {
       throw new ForbiddenException(
         'You are not a participant of this conversation',
       );
@@ -547,7 +620,12 @@ export class ConversationService {
     });
 
     const messages = await this.prisma.message.findMany({
-      where: { conversationId },
+      where: {
+        conversationId,
+        ...(myParticipant.deletedAt
+          ? { sentAt: { gt: myParticipant.deletedAt } }
+          : {}),
+      },
       include: messageInclude,
       orderBy: { sentAt: 'asc' },
     });

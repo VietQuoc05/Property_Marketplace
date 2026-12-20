@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -172,5 +173,14 @@ export class ConversationQueryController {
       user.id,
       isArchived !== false,
     );
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard)
+  deleteConversation(
+    @Param('id') conversationId: string,
+    @CurrentUser() user: { id: string },
+  ) {
+    return this.conversationService.deleteConversation(conversationId, user.id);
   }
 }

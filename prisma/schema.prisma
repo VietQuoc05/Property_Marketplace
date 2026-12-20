@@ -436,6 +436,8 @@ model ConversationParticipant {
 
   isArchived Boolean @default(false)
 
+  deletedAt DateTime?
+
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
