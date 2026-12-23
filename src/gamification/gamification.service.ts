@@ -13,7 +13,7 @@ export class GamificationService {
   public static readonly VIOLATION_PENALTY = -1;
   public static readonly BAN_72H_PENALTY = -5;
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   /**
    * Formats date as YYYY-MM-DD in Vietnam timezone (Asia/Ho_Chi_Minh, UTC+7)
@@ -404,9 +404,9 @@ export class GamificationService {
       clampedContactReply * GamificationService.CONTACT_REPLY_REWARD;
     const maxDailyPoints =
       GamificationService.DAILY_POST_MAX_PER_DAY *
-        GamificationService.DAILY_POST_REWARD +
+      GamificationService.DAILY_POST_REWARD +
       GamificationService.CONTACT_REPLY_MAX_PER_DAY *
-        GamificationService.CONTACT_REPLY_REWARD;
+      GamificationService.CONTACT_REPLY_REWARD;
 
     const tier = this.getProfessionalTier(user.professionalScore);
 
@@ -462,7 +462,7 @@ export class GamificationService {
         },
         {
           id: 'POSTING_BAN_72H',
-          title: 'Bị khóa tính năng đăng tin / cộng đồng 72 giờ (vi phạm 3 lần/72h)',
+          title: 'Bị khóa tính năng đăng tin / cộng đồng 72 giờ',
           pointsDelta: GamificationService.BAN_72H_PENALTY,
         },
       ],
