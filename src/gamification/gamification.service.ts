@@ -201,12 +201,13 @@ export class GamificationService {
   }
 
   /**
-   * +1 point for the FIRST successful (approved) listing or forum post of the day.
+   * +1 point for the FIRST successful (approved) property Listing of the day.
+   * Forum posts do NOT award points.
    */
-  async awardDailyPostApproved(
-    userId: string,
-    ref: { listingId?: string; forumPostId?: string },
-  ) {
+  async awardDailyPostApproved(userId: string, ref: { listingId: string }) {
+    if (!ref?.listingId) {
+      return { applied: false, pointsDelta: 0, skipReason: 'NOT_A_LISTING' };
+    }
     const dayKey = this.getVietnamDayKey();
     const dedupeKey = `DAILY_POST:${userId}:${dayKey}`;
 
@@ -214,10 +215,9 @@ export class GamificationService {
       userId,
       type: ProfessionalScoreEventType.DAILY_POST_APPROVED,
       pointsDelta: GamificationService.DAILY_POST_REWARD,
-      reason: 'Đăng tin thành công trong ngày',
+      reason: 'Đăng tin bất động sản hợp lệ trong ngày',
       dedupeKey,
       listingId: ref.listingId,
-      forumPostId: ref.forumPostId,
       dailyCap: GamificationService.DAILY_POST_MAX_PER_DAY,
     });
   }
@@ -419,9 +419,9 @@ export class GamificationService {
       tasks: [
         {
           id: 'DAILY_POST',
-          title: 'Đăng tin hàng ngày',
+          title: 'Đăng tin bất động sản hàng ngày',
           description:
-            'Đăng thành công 1 tin bất động sản hoặc bài cộng đồng vượt qua kiểm duyệt trong ngày (chỉ cộng cho lần đầu tiên trong ngày).',
+            'Đăng thành công 1 tin bất động sản vượt qua kiểm duyệt trong ngày (chỉ cộng cho lần đầu tiên trong ngày, không áp dụng cho bài cộng đồng).',
           rewardPerStep: GamificationService.DAILY_POST_REWARD,
           currentCount: clampedDailyPost,
           targetCount: GamificationService.DAILY_POST_MAX_PER_DAY,

@@ -202,11 +202,6 @@ export class ListingModerationProcessor extends WorkerHost {
         data: { lastForumPostAt: new Date() },
       });
 
-      // Award +1 daily post score if this is the user's first approved post today
-      await this.gamificationService.awardDailyPostApproved(forumPost.userId, {
-        forumPostId: forumPost.id,
-      });
-
       this.realtimeService.emitNewForumPost({
         ...updatedPost,
         user: sanitizePublicUser(updatedPost.user),
