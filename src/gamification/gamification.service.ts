@@ -30,21 +30,24 @@ export class GamificationService {
 
   public getProfessionalTier(score: number): {
     label: string;
-    code: 'WARNING' | 'STARTER' | 'ACTIVE' | 'TRUSTED' | 'EXPERT';
+    code: 'GRAY' | 'YELLOW' | 'ORANGE' | 'PURPLE' | 'DEEP_BLUE' | 'NEON_CYAN';
   } {
-    if (score < 0) {
-      return { label: 'Cần cải thiện', code: 'WARNING' };
+    if (score >= 200) {
+      return { label: 'Huyền thoại 200+', code: 'NEON_CYAN' };
     }
-    if (score >= 50) {
-      return { label: 'Chuyên gia uy tín', code: 'EXPERT' };
+    if (score >= 100) {
+      return { label: 'Chuyên gia 100+', code: 'DEEP_BLUE' };
     }
-    if (score >= 20) {
-      return { label: 'Chủ nhà uy tín', code: 'TRUSTED' };
+    if (score >= 30) {
+      return { label: 'Uy tín cao 30+', code: 'PURPLE' };
     }
-    if (score >= 5) {
-      return { label: 'Hoạt động tích cực', code: 'ACTIVE' };
+    if (score >= 10) {
+      return { label: 'Chuyên nghiệp 10+', code: 'ORANGE' };
     }
-    return { label: 'Thành viên mới', code: 'STARTER' };
+    if (score >= 3) {
+      return { label: 'Tích cực 3+', code: 'YELLOW' };
+    }
+    return { label: 'Khởi đầu (<3)', code: 'GRAY' };
   }
 
   /**
