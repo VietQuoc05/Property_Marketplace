@@ -6,6 +6,7 @@ import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
 import { GeminiService } from './gemini.service';
 import { AiModerationService } from './ai-moderation.service';
+import { GamificationService } from '../gamification/gamification.service';
 import {
   MODERATE_FORUM_POST_JOB,
   MODERATION_QUEUE,
@@ -46,6 +47,7 @@ export class ListingModerationProcessor extends WorkerHost {
     private readonly prisma: PrismaService,
     private readonly geminiService: GeminiService,
     private readonly moderationService: AiModerationService,
+    private readonly gamificationService: GamificationService,
     private readonly realtimeService: RealtimeService,
     private readonly notificationService: NotificationService,
   ) {
@@ -198,6 +200,11 @@ export class ListingModerationProcessor extends WorkerHost {
       await this.prisma.user.update({
         where: { id: forumPost.userId },
         data: { lastForumPostAt: new Date() },
+      });
+
+      // Award +1 daily post score if this is the user's first approved post today
+      await this.gamificationService.awardDailyPostApproved(forumPost.userId, {
+        forumPostId: forumPost.id,
       });
 
       this.realtimeService.emitNewForumPost({
@@ -395,6 +402,15 @@ export class ListingModerationProcessor extends WorkerHost {
           ward: true,
         },
       });
+
+      // Award +1 daily post score (first approved post of the day) & sync listing interactionScore
+      await this.gamificationService.awardDailyPostApproved(
+        listing.createdById,
+        { listingId: listing.id },
+      );
+      await this.gamificationService.syncSingleListingInteractionScore(
+        listing.id,
+      );
 
       // Emit new listing to feed & all active clients (with creator privacy sanitized)
       this.realtimeService.emitNewListing(

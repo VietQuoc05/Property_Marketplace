@@ -97,6 +97,13 @@ enum NotificationType {
   FORUM_POST_REJECTED
 }
 
+enum ProfessionalScoreEventType {
+  DAILY_POST_APPROVED
+  CONTACT_REQUEST_REPLY
+  MODERATION_VIOLATION
+  POSTING_BAN_72H
+}
+
 model User {
   id String @id @default(uuid())
   email    String? @unique
@@ -113,6 +120,8 @@ model User {
 
   hidePhone Boolean @default(false)
   hideEmail Boolean @default(false)
+
+  professionalScore Int @default(0)
 
   listingBannedUntil DateTime?
   forumBannedUntil   DateTime?
@@ -146,6 +155,7 @@ model User {
 
   listingViolations ListingViolation[]
   forumViolations   ForumViolation[]
+  scoreLogs         ProfessionalScoreLog[]
 
   createdAt DateTime @default(now())
 
@@ -275,6 +285,8 @@ model Listing {
 
   interestScore Int @default(0)
 
+  interactionScore Int @default(0)
+
   moderation ListingModeration?
 
   messages Message[]
@@ -291,6 +303,7 @@ model Listing {
   @@index([saleType])
   @@index([monthlyRent])
   @@index([salePrice])
+  @@index([interactionScore])
 }
 
 model ListingInterest {
@@ -550,6 +563,26 @@ model ForumViolation {
 
   @@index([userId, createdAt])
   @@index([forumPostId])
+}
+
+model ProfessionalScoreLog {
+  id           String                     @id @default(uuid())
+  userId       String
+  type         ProfessionalScoreEventType
+  pointsDelta  Int
+  scoreAfter   Int
+  dayKey       String
+  dedupeKey    String?                    @unique
+  reason       String
+  listingId    String?
+  forumPostId  String?
+  targetUserId String?
+  createdAt    DateTime                   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, dayKey, type])
+  @@index([userId, createdAt])
 }
 
 model ForumPost {

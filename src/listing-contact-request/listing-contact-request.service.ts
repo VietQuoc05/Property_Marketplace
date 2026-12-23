@@ -8,6 +8,7 @@ import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
+import { GamificationService } from '../gamification/gamification.service';
 import {
   ContactRequestUserResponseDto,
   ListingContactRequestOnMyListingResponseDto,
@@ -31,6 +32,7 @@ export class ListingContactRequestService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtimeService: RealtimeService,
+    private readonly gamificationService: GamificationService,
   ) {}
 
   async addContactRequest(
@@ -72,6 +74,9 @@ export class ListingContactRequestService {
           note: cleanedNote,
         },
       });
+      await this.gamificationService.syncSingleListingInteractionScore(
+        listingId,
+      );
 
       const [contactRequestCount, requester] = await Promise.all([
         this.prisma.listingContactRequest.count({
@@ -181,6 +186,7 @@ export class ListingContactRequestService {
         },
       },
     });
+    await this.gamificationService.syncSingleListingInteractionScore(listingId);
 
     const [contactRequestCount, listing] = await Promise.all([
       this.prisma.listingContactRequest.count({

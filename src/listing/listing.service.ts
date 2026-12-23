@@ -9,6 +9,7 @@ import { Prisma, ListingAmenity, ListingStatus, ListingSaleType } from '@prisma/
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { AiModerationService } from '../ai-moderation/ai-moderation.service';
+import { GamificationService } from '../gamification/gamification.service';
 
 import { CreateListingDto } from './dto/create-listing.dto';
 import { UpdateListingDto } from './dto/update-listing.dto';
@@ -32,6 +33,7 @@ const listingInclude = Prisma.validator<Prisma.ListingInclude>()({
       phone: true,
       hidePhone: true,
       hideEmail: true,
+      professionalScore: true,
     },
   },
   _count: {
@@ -51,6 +53,7 @@ export class ListingService {
     private readonly prisma: PrismaService,
     private readonly realtimeService: RealtimeService,
     private readonly moderationService: AiModerationService,
+    private readonly gamificationService: GamificationService,
   ) {}
 
   private formatRemainingDuration(remainingMs: number): string {
@@ -262,6 +265,11 @@ export class ListingService {
       include: listingInclude,
     });
 
+    // Initialize interactionScore based on creator's professionalScore
+    await this.gamificationService.syncSingleListingInteractionScore(
+      listing.id,
+    );
+
     // Enqueue listing for AI content moderation via BullMQ
     await this.moderationService.enqueueModeration(listing.id);
 
@@ -426,6 +434,7 @@ export class ListingService {
     const skip = (page - 1) * limit;
 
     const orderBy: Prisma.ListingOrderByWithRelationInput[] = [
+      { interactionScore: 'desc' },
       { createdAt: 'desc' },
     ];
 

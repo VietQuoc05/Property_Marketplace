@@ -58,9 +58,16 @@ export function sortListingsBySearchPriority<T>(listings: T[], searchKey: string
   if (!searchKey?.trim()) return listings;
   const key = searchKey.trim();
 
-  return [...listings].sort((a, b) => {
+  return [...listings].sort((a: any, b: any) => {
     const priorityA = getListingSearchPriority(a, key);
     const priorityB = getListingSearchPriority(b, key);
-    return priorityA - priorityB;
+    if (priorityA !== priorityB) {
+      return priorityA - priorityB;
+    }
+    const scoreDiff = (b?.interactionScore ?? 0) - (a?.interactionScore ?? 0);
+    if (scoreDiff !== 0) {
+      return scoreDiff;
+    }
+    return 0;
   });
 }

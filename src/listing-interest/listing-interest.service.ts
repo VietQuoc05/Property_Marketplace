@@ -8,6 +8,7 @@ import { Prisma, ListingInterest } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
+import { GamificationService } from '../gamification/gamification.service';
 import { ListingInterestResponseDto } from './dto/response.dto';
 import { InterestedUserResponseDto } from './dto/response.dto';
 import { ListingInterestOnMyListingResponseDto } from './dto/response.dto';
@@ -39,6 +40,7 @@ export class ListingInterestService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtimeService: RealtimeService,
+    private readonly gamificationService: GamificationService,
   ) {}
 
   async addInterest(
@@ -81,6 +83,9 @@ export class ListingInterestService {
         data: { interestScore: { increment: 1 } },
         select: { interestScore: true },
       });
+      await this.gamificationService.syncSingleListingInteractionScore(
+        listingId,
+      );
 
       const interestedUser = await this.prisma.user.findUnique({
         where: { id: userId },
@@ -170,6 +175,7 @@ export class ListingInterestService {
       data: { interestScore: { decrement: 1 } },
       select: { interestScore: true },
     });
+    await this.gamificationService.syncSingleListingInteractionScore(listingId);
 
     const listing = await this.prisma.listing.findUnique({
       where: { id: listingId },

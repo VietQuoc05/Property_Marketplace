@@ -9,6 +9,7 @@ import { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
+import { GamificationService } from '../gamification/gamification.service';
 import {
   MODERATION_QUEUE,
   MODERATE_FORUM_POST_JOB,
@@ -40,6 +41,7 @@ export class AiModerationService {
     private readonly prisma: PrismaService,
     private readonly realtimeService: RealtimeService,
     private readonly notificationService: NotificationService,
+    private readonly gamificationService: GamificationService,
   ) {}
 
   /**
@@ -305,6 +307,13 @@ export class AiModerationService {
       reasons: [],
     });
 
+    await this.gamificationService.awardDailyPostApproved(listing.createdById, {
+      listingId: listing.id,
+    });
+    await this.gamificationService.syncSingleListingInteractionScore(
+      listing.id,
+    );
+
     return updated;
   }
 
@@ -366,14 +375,30 @@ export class AiModerationService {
       });
     }
 
-    const recentViolationCount = await this.prisma.listingViolation.count({
-      where: {
-        userId,
-        createdAt: { gte: windowStart },
-      },
+    // Deduct -1 professional score for listing moderation failure (deduped per listingId)
+    await this.gamificationService.penalizeModerationViolation({
+      userId,
+      listingId,
     });
 
+    const [recentViolationCount, currentUser] = await Promise.all([
+      this.prisma.listingViolation.count({
+        where: {
+          userId,
+          createdAt: { gte: windowStart },
+        },
+      }),
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { listingBannedUntil: true },
+      }),
+    ]);
+
     if (recentViolationCount >= AiModerationService.MAX_VIOLATIONS_BEFORE_BAN) {
+      const wasAlreadyBanned = Boolean(
+        currentUser?.listingBannedUntil &&
+          currentUser.listingBannedUntil > now,
+      );
       const bannedUntil = new Date(
         now.getTime() + AiModerationService.BAN_DURATION_MS,
       );
@@ -382,6 +407,15 @@ export class AiModerationService {
         where: { id: userId },
         data: { listingBannedUntil: bannedUntil },
       });
+
+      if (!wasAlreadyBanned) {
+        await this.gamificationService.penalizePostingBan72h({
+          userId,
+          scope: 'LISTING',
+          bannedUntil,
+          listingId,
+        });
+      }
 
       const unlockTimeText = bannedUntil.toLocaleString('vi-VN', {
         timeZone: 'Asia/Ho_Chi_Minh',
@@ -460,14 +494,29 @@ export class AiModerationService {
       });
     }
 
-    const recentViolationCount = await this.prisma.forumViolation.count({
-      where: {
-        userId,
-        createdAt: { gte: windowStart },
-      },
+    // Deduct -1 professional score for forum moderation failure (deduped per forumPostId)
+    await this.gamificationService.penalizeModerationViolation({
+      userId,
+      forumPostId,
     });
 
+    const [recentViolationCount, currentUser] = await Promise.all([
+      this.prisma.forumViolation.count({
+        where: {
+          userId,
+          createdAt: { gte: windowStart },
+        },
+      }),
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { forumBannedUntil: true },
+      }),
+    ]);
+
     if (recentViolationCount >= AiModerationService.MAX_VIOLATIONS_BEFORE_BAN) {
+      const wasAlreadyBanned = Boolean(
+        currentUser?.forumBannedUntil && currentUser.forumBannedUntil > now,
+      );
       const bannedUntil = new Date(
         now.getTime() + AiModerationService.BAN_DURATION_MS,
       );
@@ -476,6 +525,15 @@ export class AiModerationService {
         where: { id: userId },
         data: { forumBannedUntil: bannedUntil },
       });
+
+      if (!wasAlreadyBanned) {
+        await this.gamificationService.penalizePostingBan72h({
+          userId,
+          scope: 'FORUM',
+          bannedUntil,
+          forumPostId,
+        });
+      }
 
       const unlockTimeText = bannedUntil.toLocaleString('vi-VN', {
         timeZone: 'Asia/Ho_Chi_Minh',

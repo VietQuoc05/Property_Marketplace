@@ -8,6 +8,7 @@ import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
+import { GamificationService } from '../gamification/gamification.service';
 import { ConversationResponseDto } from './dto/response.dto';
 import { MessageResponseDto } from './dto/response.dto';
 import { DirectMessageResponseDto } from './dto/response.dto';
@@ -155,6 +156,7 @@ export class ConversationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtimeService: RealtimeService,
+    private readonly gamificationService: GamificationService,
   ) {}
 
   async sendDirectMessage(
@@ -260,6 +262,14 @@ export class ConversationService {
           lastReadAt: new Date(),
         },
       }).catch(() => null);
+
+      if (listingId && senderId !== targetUserId) {
+        await this.gamificationService.awardContactRequestReply({
+          senderId,
+          recipientUserIds: [targetUserId],
+          listingId,
+        });
+      }
     }
 
     return {
@@ -698,6 +708,14 @@ export class ConversationService {
           this.realtimeService.emitUnreadMessagesCount(pId, unreadCount);
         }).catch(() => null);
       }
+    }
+
+    if (listingId) {
+      await this.gamificationService.awardContactRequestReply({
+        senderId,
+        recipientUserIds: participantIds,
+        listingId,
+      });
     }
 
     return messageDto;

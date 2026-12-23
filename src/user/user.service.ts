@@ -383,6 +383,7 @@ export class UserService {
             phone: true,
             hidePhone: true,
             hideEmail: true,
+            professionalScore: true,
           },
         },
         _count: {

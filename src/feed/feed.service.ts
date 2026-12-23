@@ -164,6 +164,7 @@ export class FeedService {
     const skip = (page - 1) * limit;
 
     const orderBy: Prisma.ListingOrderByWithRelationInput[] = [
+      { interactionScore: 'desc' },
       { createdAt: 'desc' },
     ];
 
@@ -182,6 +183,7 @@ export class FeedService {
           phone: true,
           hidePhone: true,
           hideEmail: true,
+          professionalScore: true,
         },
       },
       _count: {

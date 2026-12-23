@@ -16,6 +16,7 @@ import { NotificationModule } from './notification/notification.module';
 import { ForumModule } from './forum/forum.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { AiModerationModule } from './ai-moderation/ai-moderation.module';
+import { GamificationModule } from './gamification/gamification.module';
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import { AiModerationModule } from './ai-moderation/ai-moderation.module';
     }),
 
     RealtimeModule,
+    GamificationModule,
     AiModerationModule,
     PrismaModule,
     StorageModule,
