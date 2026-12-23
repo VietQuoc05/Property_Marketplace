@@ -462,7 +462,7 @@ export class GamificationService {
         },
         {
           id: 'POSTING_BAN_72H',
-          title: 'Bị khóa tính năng đăng tin / cộng đồng 72 giờ (vi phạm 3 lần/72h)',
+          title: 'Bị khóa tính năng đăng tin / cộng đồng 72 giờ',
           pointsDelta: GamificationService.BAN_72H_PENALTY,
         },
       ],
