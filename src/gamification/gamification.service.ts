@@ -10,6 +10,8 @@ export class GamificationService {
   public static readonly DAILY_POST_MAX_PER_DAY = 1;
   public static readonly CONTACT_REPLY_REWARD = 1;
   public static readonly CONTACT_REPLY_MAX_PER_DAY = 3;
+  public static readonly FORUM_REPLY_REWARD = 1;
+  public static readonly FORUM_REPLY_MAX_PER_DAY = 1;
   public static readonly VIOLATION_PENALTY = -1;
   public static readonly BAN_72H_PENALTY = -5;
 
@@ -32,22 +34,22 @@ export class GamificationService {
     label: string;
     code: 'GRAY' | 'YELLOW' | 'ORANGE' | 'PURPLE' | 'DEEP_BLUE' | 'NEON_CYAN';
   } {
-    if (score >= 200) {
-      return { label: 'Huyền thoại 200+', code: 'NEON_CYAN' };
+    if (score >= 300) {
+      return { label: 'Huyền thoại', code: 'NEON_CYAN' };
     }
     if (score >= 100) {
-      return { label: 'Chuyên gia 100+', code: 'DEEP_BLUE' };
+      return { label: 'Chuyên gia', code: 'DEEP_BLUE' };
     }
-    if (score >= 30) {
-      return { label: 'Uy tín cao 30+', code: 'PURPLE' };
+    if (score >= 50) {
+      return { label: 'Uy tín', code: 'PURPLE' };
     }
-    if (score >= 10) {
-      return { label: 'Chuyên nghiệp 10+', code: 'ORANGE' };
+    if (score >= 20) {
+      return { label: 'Chuyên nghiệp', code: 'ORANGE' };
     }
-    if (score >= 3) {
-      return { label: 'Tích cực 3+', code: 'YELLOW' };
+    if (score >= 5) {
+      return { label: 'Tích cực', code: 'YELLOW' };
     }
-    return { label: 'Khởi đầu (<3)', code: 'GRAY' };
+    return { label: 'Khởi đầu', code: 'GRAY' };
   }
 
   /**
@@ -292,6 +294,92 @@ export class GamificationService {
   }
 
   /**
+   * +1 point when User B sends their first message to User A through User A's ForumPost (no listing needed).
+   * - Applies only to another user's PUBLISHED forum post.
+   * - Only counts on the first message sent by User B through that forumPost.
+   * - Max +1 point/day (applies to the first such message of the day).
+   */
+  async awardForumPostReply(params: {
+    senderId: string;
+    recipientUserIds: string[];
+    forumPostId?: string | null;
+    currentMessageId?: string;
+  }) {
+    const { senderId, recipientUserIds, forumPostId, currentMessageId } =
+      params;
+    if (!forumPostId || !recipientUserIds || recipientUserIds.length === 0) {
+      return { applied: false, pointsDelta: 0, skipReason: 'NO_FORUM_POST' };
+    }
+
+    const forumPost = await this.prisma.forumPost.findUnique({
+      where: { id: forumPostId },
+      select: {
+        id: true,
+        title: true,
+        userId: true,
+        status: true,
+      },
+    });
+
+    if (!forumPost || forumPost.userId === senderId) {
+      return {
+        applied: false,
+        pointsDelta: 0,
+        skipReason: 'OWN_OR_INVALID_FORUM_POST',
+      };
+    }
+
+    if (!recipientUserIds.includes(forumPost.userId)) {
+      return {
+        applied: false,
+        pointsDelta: 0,
+        skipReason: 'RECIPIENT_NOT_FORUM_AUTHOR',
+      };
+    }
+
+    // Must be the first message sent by senderId through this specific forum post
+    const [priorMessagesOnPost, priorScoreOnPost] = await Promise.all([
+      this.prisma.message.count({
+        where: {
+          senderId,
+          forumPostId: forumPost.id,
+          ...(currentMessageId ? { id: { not: currentMessageId } } : {}),
+        },
+      }),
+      this.prisma.professionalScoreLog.findFirst({
+        where: {
+          userId: senderId,
+          type: ProfessionalScoreEventType.FORUM_POST_REPLY,
+          forumPostId: forumPost.id,
+        },
+        select: { id: true },
+      }),
+    ]);
+
+    if (priorMessagesOnPost > 0 || priorScoreOnPost) {
+      return {
+        applied: false,
+        pointsDelta: 0,
+        skipReason: 'ALREADY_REPLIED_TO_THIS_FORUM_POST',
+      };
+    }
+
+    const dayKey = this.getVietnamDayKey();
+    const dedupeKey = `FORUM_REPLY:${senderId}:${dayKey}`;
+
+    return this.applyScoreEvent({
+      userId: senderId,
+      type: ProfessionalScoreEventType.FORUM_POST_REPLY,
+      pointsDelta: GamificationService.FORUM_REPLY_REWARD,
+      reason: `Phản hồi tin đăng cộng đồng "${forumPost.title}"`,
+      dedupeKey,
+      forumPostId: forumPost.id,
+      targetUserId: forumPost.userId,
+      dailyCap: GamificationService.FORUM_REPLY_MAX_PER_DAY,
+    });
+  }
+
+  /**
    * -1 point when a user's listing or forum post fails moderation (genuine violation).
    */
   async penalizeModerationViolation(params: {
@@ -389,6 +477,9 @@ export class GamificationService {
     const contactReplyCount = todayLogs.filter(
       (l) => l.type === ProfessionalScoreEventType.CONTACT_REQUEST_REPLY,
     ).length;
+    const forumReplyCount = todayLogs.filter(
+      (l) => l.type === ProfessionalScoreEventType.FORUM_POST_REPLY,
+    ).length;
 
     const clampedDailyPost = Math.min(
       dailyPostCount,
@@ -398,15 +489,22 @@ export class GamificationService {
       contactReplyCount,
       GamificationService.CONTACT_REPLY_MAX_PER_DAY,
     );
+    const clampedForumReply = Math.min(
+      forumReplyCount,
+      GamificationService.FORUM_REPLY_MAX_PER_DAY,
+    );
 
     const todayEarnedPoints =
       clampedDailyPost * GamificationService.DAILY_POST_REWARD +
-      clampedContactReply * GamificationService.CONTACT_REPLY_REWARD;
+      clampedContactReply * GamificationService.CONTACT_REPLY_REWARD +
+      clampedForumReply * GamificationService.FORUM_REPLY_REWARD;
     const maxDailyPoints =
       GamificationService.DAILY_POST_MAX_PER_DAY *
-      GamificationService.DAILY_POST_REWARD +
+        GamificationService.DAILY_POST_REWARD +
       GamificationService.CONTACT_REPLY_MAX_PER_DAY *
-      GamificationService.CONTACT_REPLY_REWARD;
+        GamificationService.CONTACT_REPLY_REWARD +
+      GamificationService.FORUM_REPLY_MAX_PER_DAY *
+        GamificationService.FORUM_REPLY_REWARD;
 
     const tier = this.getProfessionalTier(user.professionalScore);
 
@@ -420,8 +518,7 @@ export class GamificationService {
         {
           id: 'DAILY_POST',
           title: 'Đăng tin bất động sản hàng ngày',
-          description:
-            'Đăng thành công 1 tin bất động sản vượt qua kiểm duyệt trong ngày (chỉ cộng cho lần đầu tiên trong ngày, không áp dụng cho bài cộng đồng).',
+          description: 'Đăng 1 tin bất động sản hợp lệ đầu tiên trong ngày.',
           rewardPerStep: GamificationService.DAILY_POST_REWARD,
           currentCount: clampedDailyPost,
           targetCount: GamificationService.DAILY_POST_MAX_PER_DAY,
@@ -437,8 +534,7 @@ export class GamificationService {
         {
           id: 'CONTACT_REQUEST_REPLY',
           title: 'Phản hồi yêu cầu liên hệ',
-          description:
-            'Nhắn tin phản hồi người dùng đã gửi Yêu cầu liên hệ trên tin đăng của bạn kèm đính kèm tin đăng đó (mỗi người dùng/tin tính 1 lần, tối đa 3 điểm/ngày).',
+          description: 'Nhắn tin kèm tin đăng cho khách đã gửi yêu cầu liên hệ.',
           rewardPerStep: GamificationService.CONTACT_REPLY_REWARD,
           currentCount: clampedContactReply,
           targetCount: GamificationService.CONTACT_REPLY_MAX_PER_DAY,
@@ -452,6 +548,23 @@ export class GamificationService {
             GamificationService.CONTACT_REPLY_MAX_PER_DAY,
           actionHref: '/my-listings',
           actionLabel: 'Xem tin của tôi',
+        },
+        {
+          id: 'FORUM_POST_REPLY',
+          title: 'Phản hồi tin đăng cộng đồng',
+          description: 'Nhắn tin đầu tiên trong ngày qua tin cộng đồng của người khác.',
+          rewardPerStep: GamificationService.FORUM_REPLY_REWARD,
+          currentCount: clampedForumReply,
+          targetCount: GamificationService.FORUM_REPLY_MAX_PER_DAY,
+          earnedToday:
+            clampedForumReply * GamificationService.FORUM_REPLY_REWARD,
+          maxPointsToday:
+            GamificationService.FORUM_REPLY_MAX_PER_DAY *
+            GamificationService.FORUM_REPLY_REWARD,
+          completed:
+            clampedForumReply >= GamificationService.FORUM_REPLY_MAX_PER_DAY,
+          actionHref: '/forum',
+          actionLabel: 'Xem cộng đồng',
         },
       ],
       penalties: [

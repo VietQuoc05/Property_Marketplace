@@ -270,6 +270,15 @@ export class ConversationService {
           listingId,
         });
       }
+
+      if (forumPostId && senderId !== targetUserId) {
+        await this.gamificationService.awardForumPostReply({
+          senderId,
+          recipientUserIds: [targetUserId],
+          forumPostId,
+          currentMessageId: message.id,
+        });
+      }
     }
 
     return {
@@ -715,6 +724,15 @@ export class ConversationService {
         senderId,
         recipientUserIds: participantIds,
         listingId,
+      });
+    }
+
+    if (forumPostId) {
+      await this.gamificationService.awardForumPostReply({
+        senderId,
+        recipientUserIds: participantIds,
+        forumPostId,
+        currentMessageId: message.id,
       });
     }
 
