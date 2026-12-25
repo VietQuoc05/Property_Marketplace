@@ -379,6 +379,7 @@ export class AiModerationService {
     await this.gamificationService.penalizeModerationViolation({
       userId,
       listingId,
+      reasons,
     });
 
     const [recentViolationCount, currentUser] = await Promise.all([
@@ -498,6 +499,7 @@ export class AiModerationService {
     await this.gamificationService.penalizeModerationViolation({
       userId,
       forumPostId,
+      reasons,
     });
 
     const [recentViolationCount, currentUser] = await Promise.all([

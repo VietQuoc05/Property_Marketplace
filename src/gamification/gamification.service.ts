@@ -1,6 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma, ProfessionalScoreEventType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { RealtimeService } from '../realtime/realtime.service';
 
 @Injectable()
 export class GamificationService {
@@ -15,7 +16,10 @@ export class GamificationService {
   public static readonly VIOLATION_PENALTY = -1;
   public static readonly BAN_72H_PENALTY = -5;
 
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly realtimeService: RealtimeService,
+  ) { }
 
   /**
    * Formats date as YYYY-MM-DD in Vietnam timezone (Asia/Ho_Chi_Minh, UTC+7)
@@ -93,6 +97,28 @@ export class GamificationService {
     }
   }
 
+  private getEventTitle(
+    type: ProfessionalScoreEventType,
+    refs?: { listingId?: string | null; forumPostId?: string | null },
+  ): string {
+    switch (type) {
+      case ProfessionalScoreEventType.DAILY_POST_APPROVED:
+        return 'Đăng tin bất động sản hàng ngày';
+      case ProfessionalScoreEventType.CONTACT_REQUEST_REPLY:
+        return 'Phản hồi yêu cầu liên hệ';
+      case ProfessionalScoreEventType.FORUM_POST_REPLY:
+        return 'Phản hồi tin đăng cộng đồng';
+      case ProfessionalScoreEventType.MODERATION_VIOLATION:
+        return refs?.listingId
+          ? 'Tin đăng không vượt qua kiểm duyệt'
+          : 'Bài cộng đồng không vượt qua kiểm duyệt';
+      case ProfessionalScoreEventType.POSTING_BAN_72H:
+        return 'Bị khóa tính năng đăng tin / cộng đồng 72 giờ';
+      default:
+        return 'Cập nhật điểm chuyên nghiệp';
+    }
+  }
+
   private async applyScoreEvent(params: {
     userId: string;
     type: ProfessionalScoreEventType;
@@ -103,6 +129,7 @@ export class GamificationService {
     forumPostId?: string;
     targetUserId?: string;
     dailyCap?: number;
+    violationReasons?: string[];
   }): Promise<{
     applied: boolean;
     pointsDelta: number;
@@ -152,7 +179,7 @@ export class GamificationService {
           select: { professionalScore: true },
         });
 
-        await tx.professionalScoreLog.create({
+        const createdLog = await tx.professionalScoreLog.create({
           data: {
             userId: params.userId,
             type: params.type,
@@ -167,15 +194,129 @@ export class GamificationService {
           },
         });
 
+        const todayLogs = await tx.professionalScoreLog.findMany({
+          where: {
+            userId: params.userId,
+            dayKey,
+          },
+          select: { type: true },
+        });
+
         return {
           applied: true as const,
           pointsDelta: params.pointsDelta,
           professionalScore: updatedUser.professionalScore,
+          log: createdLog,
+          todayLogs,
         };
       });
 
       if (txResult.applied) {
         await this.syncUserListingsInteractionScore(params.userId);
+
+        const dailyPostCount = Math.min(
+          txResult.todayLogs.filter(
+            (l) => l.type === ProfessionalScoreEventType.DAILY_POST_APPROVED,
+          ).length,
+          GamificationService.DAILY_POST_MAX_PER_DAY,
+        );
+        const contactReplyCount = Math.min(
+          txResult.todayLogs.filter(
+            (l) => l.type === ProfessionalScoreEventType.CONTACT_REQUEST_REPLY,
+          ).length,
+          GamificationService.CONTACT_REPLY_MAX_PER_DAY,
+        );
+        const forumReplyCount = Math.min(
+          txResult.todayLogs.filter(
+            (l) => l.type === ProfessionalScoreEventType.FORUM_POST_REPLY,
+          ).length,
+          GamificationService.FORUM_REPLY_MAX_PER_DAY,
+        );
+
+        const todayEarnedPoints =
+          dailyPostCount * GamificationService.DAILY_POST_REWARD +
+          contactReplyCount * GamificationService.CONTACT_REPLY_REWARD +
+          forumReplyCount * GamificationService.FORUM_REPLY_REWARD;
+        const maxDailyPoints =
+          GamificationService.DAILY_POST_MAX_PER_DAY *
+            GamificationService.DAILY_POST_REWARD +
+          GamificationService.CONTACT_REPLY_MAX_PER_DAY *
+            GamificationService.CONTACT_REPLY_REWARD +
+          GamificationService.FORUM_REPLY_MAX_PER_DAY *
+            GamificationService.FORUM_REPLY_REWARD;
+
+        let questProgress: {
+          currentCount: number;
+          targetCount: number;
+          completed: boolean;
+        } | null = null;
+
+        if (params.type === ProfessionalScoreEventType.DAILY_POST_APPROVED) {
+          questProgress = {
+            currentCount: dailyPostCount,
+            targetCount: GamificationService.DAILY_POST_MAX_PER_DAY,
+            completed:
+              dailyPostCount >= GamificationService.DAILY_POST_MAX_PER_DAY,
+          };
+        } else if (
+          params.type === ProfessionalScoreEventType.CONTACT_REQUEST_REPLY
+        ) {
+          questProgress = {
+            currentCount: contactReplyCount,
+            targetCount: GamificationService.CONTACT_REPLY_MAX_PER_DAY,
+            completed:
+              contactReplyCount >=
+              GamificationService.CONTACT_REPLY_MAX_PER_DAY,
+          };
+        } else if (
+          params.type === ProfessionalScoreEventType.FORUM_POST_REPLY
+        ) {
+          questProgress = {
+            currentCount: forumReplyCount,
+            targetCount: GamificationService.FORUM_REPLY_MAX_PER_DAY,
+            completed:
+              forumReplyCount >= GamificationService.FORUM_REPLY_MAX_PER_DAY,
+          };
+        }
+
+        const scoreAfter = txResult.professionalScore;
+        const scoreBefore = scoreAfter - txResult.pointsDelta;
+        const tierBefore = this.getProfessionalTier(scoreBefore);
+        const tierAfter = this.getProfessionalTier(scoreAfter);
+
+        this.realtimeService.emitGamificationScoreEvent(params.userId, {
+          logId: txResult.log.id,
+          userId: params.userId,
+          type: params.type,
+          category:
+            params.pointsDelta > 0 ? 'QUEST_COMPLETED' : 'VIOLATION_PENALTY',
+          title: this.getEventTitle(params.type, {
+            listingId: params.listingId,
+            forumPostId: params.forumPostId,
+          }),
+          reason: params.reason,
+          violationReasons:
+            params.violationReasons && params.violationReasons.length > 0
+              ? params.violationReasons
+              : undefined,
+          pointsDelta: txResult.pointsDelta,
+          scoreBefore,
+          scoreAfter,
+          tierBefore,
+          tierAfter,
+          questProgress,
+          todayEarnedPoints,
+          maxDailyPoints,
+          listingId: params.listingId || null,
+          forumPostId: params.forumPostId || null,
+          createdAt: txResult.log.createdAt.toISOString(),
+        });
+
+        return {
+          applied: true,
+          pointsDelta: txResult.pointsDelta,
+          professionalScore: txResult.professionalScore,
+        };
       }
 
       return txResult;
@@ -386,6 +527,7 @@ export class GamificationService {
     userId: string;
     listingId?: string;
     forumPostId?: string;
+    reasons?: string[];
   }) {
     const dedupeKey = params.listingId
       ? `VIOLATION:LISTING:${params.listingId}`
@@ -393,9 +535,17 @@ export class GamificationService {
         ? `VIOLATION:FORUM:${params.forumPostId}`
         : undefined;
 
-    const reason = params.listingId
+    const baseReason = params.listingId
       ? 'Tin đăng bất động sản không vượt qua kiểm duyệt'
       : 'Bài đăng cộng đồng không vượt qua kiểm duyệt';
+
+    const cleanReasons = (params.reasons || [])
+      .map((r) => String(r || '').trim())
+      .filter(Boolean);
+    const reason =
+      cleanReasons.length > 0
+        ? `${baseReason}: ${cleanReasons.join('; ')}`.slice(0, 280)
+        : baseReason;
 
     return this.applyScoreEvent({
       userId: params.userId,
@@ -405,6 +555,7 @@ export class GamificationService {
       dedupeKey,
       listingId: params.listingId,
       forumPostId: params.forumPostId,
+      violationReasons: cleanReasons,
     });
   }
 
@@ -462,6 +613,8 @@ export class GamificationService {
           pointsDelta: true,
           scoreAfter: true,
           reason: true,
+          listingId: true,
+          forumPostId: true,
           createdAt: true,
         },
       }),

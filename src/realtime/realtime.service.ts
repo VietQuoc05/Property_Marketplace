@@ -203,4 +203,15 @@ export class RealtimeService {
       this.logger.error('Failed to emit forum_post:deleted', err);
     }
   }
+
+  // 7. Gamification Score Events (Quest Completion & Violation Penalties)
+  emitGamificationScoreEvent(userId: string, data: any) {
+    try {
+      this.gateway.server
+        .to(`user:${userId}`)
+        .emit('gamification:score_event', data);
+    } catch (err) {
+      this.logger.error('Failed to emit gamification:score_event', err);
+    }
+  }
 }
