@@ -34,6 +34,8 @@ export class ForumController {
     @Query('wardId') wardId?: string,
     @Query('needType') needType?: NeedType,
     @Query('needSaleType') needSaleType?: NeedSaleType,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ) {
     return this.forumService.findAll({
       cityId,
@@ -41,6 +43,8 @@ export class ForumController {
       wardId,
       needType,
       needSaleType,
+      page,
+      limit,
     });
   }
 

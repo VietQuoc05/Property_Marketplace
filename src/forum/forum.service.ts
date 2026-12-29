@@ -16,6 +16,8 @@ interface FindAllForumPostsQuery {
   wardId?: string;
   needType?: NeedType;
   needSaleType?: NeedSaleType;
+  page?: string;
+  limit?: string;
 }
 
 const forumPostInclude = Prisma.validator<Prisma.ForumPostInclude>()({
@@ -285,11 +287,45 @@ export class ForumService {
     if (query?.needType) where.needType = query.needType;
     if (query?.needSaleType) where.needSaleType = query.needSaleType;
 
+    const orderBy: Prisma.ForumPostOrderByWithRelationInput[] = [
+      { createdAt: 'desc' },
+      { id: 'desc' },
+    ];
+
+    const isPaginated = query?.page !== undefined || query?.limit !== undefined;
+    if (isPaginated) {
+      const page = Math.max(1, Number(query?.page) || 1);
+      const limit = Math.min(50, Math.max(1, Number(query?.limit) || 10));
+      const skip = (page - 1) * limit;
+
+      const [posts, total] = await Promise.all([
+        this.prisma.forumPost.findMany({
+          where,
+          orderBy,
+          skip,
+          take: limit,
+          include: forumPostInclude,
+        }),
+        this.prisma.forumPost.count({ where }),
+      ]);
+
+      return {
+        data: posts.map((post) => ({
+          ...post,
+          user: sanitizePublicUser(post.user),
+        })),
+        meta: {
+          total,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit),
+        },
+      };
+    }
+
     const posts = await this.prisma.forumPost.findMany({
       where,
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy,
       include: forumPostInclude,
     });
 
