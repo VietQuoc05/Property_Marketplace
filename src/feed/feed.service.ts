@@ -166,6 +166,7 @@ export class FeedService {
     const orderBy: Prisma.ListingOrderByWithRelationInput[] = [
       { interactionScore: 'desc' },
       { createdAt: 'desc' },
+      { id: 'desc' },
     ];
 
     const listingInclude: Prisma.ListingInclude = {
