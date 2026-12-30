@@ -263,10 +263,6 @@ export class ForumService {
       });
     });
 
-    for (const deletedId of rejectedPostIds) {
-      this.realtimeService.emitForumPostDeleted(deletedId);
-    }
-
     // Enqueue forum post for text-only AI content moderation via Upstash Redis BullMQ
     await this.moderationService.enqueueForumPostModeration(created.id);
 
@@ -384,8 +380,6 @@ export class ForumService {
     await this.prisma.forumPost.delete({
       where: { id },
     });
-
-    this.realtimeService.emitForumPostDeleted(id);
 
     return { success: true, message: 'Đã xóa bài đăng thành công' };
   }

@@ -22,10 +22,6 @@ import {
   ListingStatus,
   NotificationType,
 } from '@prisma/client';
-import {
-  sanitizeListingCreator,
-  sanitizePublicUser,
-} from '../user/utils/user-privacy.util';
 
 /**
  * Shared BullMQ Worker on Upstash Redis processing both:
@@ -174,37 +170,15 @@ export class ListingModerationProcessor extends WorkerHost {
     if (result.decision === 'APPROVE') {
       newStatus = ForumPostStatus.PUBLISHED;
 
-      const updatedPost = await this.prisma.forumPost.update({
+      await this.prisma.forumPost.update({
         where: { id: forumPost.id },
         data: { status: newStatus },
-        include: {
-          user: {
-            select: {
-              id: true,
-              fullName: true,
-              avatarUrl: true,
-              email: true,
-              phone: true,
-              hidePhone: true,
-              hideEmail: true,
-            },
-          },
-          city: { select: { id: true, name: true } },
-          district: { select: { id: true, name: true } },
-          ward: { select: { id: true, name: true } },
-          moderation: true,
-        },
       });
 
       // Start 24h forum posting cooldown only when a post is actually PUBLISHED
       await this.prisma.user.update({
         where: { id: forumPost.userId },
         data: { lastForumPostAt: new Date() },
-      });
-
-      this.realtimeService.emitNewForumPost({
-        ...updatedPost,
-        user: sanitizePublicUser(updatedPost.user),
       });
 
       await this.notificationService.createNotification({
@@ -376,26 +350,9 @@ export class ListingModerationProcessor extends WorkerHost {
     if (result.decision === 'APPROVE') {
       newStatus = ListingStatus.PUBLISHED;
 
-      const updatedListing = await this.prisma.listing.update({
+      await this.prisma.listing.update({
         where: { id: listing.id },
         data: { status: newStatus },
-        include: {
-          images: { orderBy: { createdAt: 'asc' } },
-          createdBy: {
-            select: {
-              id: true,
-              fullName: true,
-              avatarUrl: true,
-              email: true,
-              phone: true,
-              hidePhone: true,
-              hideEmail: true,
-            },
-          },
-          city: true,
-          district: true,
-          ward: true,
-        },
       });
 
       // Award +1 daily post score (first approved post of the day) & sync listing interactionScore
@@ -405,11 +362,6 @@ export class ListingModerationProcessor extends WorkerHost {
       );
       await this.gamificationService.syncSingleListingInteractionScore(
         listing.id,
-      );
-
-      // Emit new listing to feed & all active clients (with creator privacy sanitized)
-      this.realtimeService.emitNewListing(
-        sanitizeListingCreator(updatedListing),
       );
 
       // Send approved notification to the owner

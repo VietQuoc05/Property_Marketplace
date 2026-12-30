@@ -679,10 +679,7 @@ export class ListingService {
       include: listingInclude,
     });
 
-    const sanitized = sanitizeListingCreator(updated);
-    this.realtimeService.emitListingUpdated(sanitized);
-
-    return sanitized;
+    return sanitizeListingCreator(updated);
   }
 
   async remove(id: string, userId: string) {
@@ -703,8 +700,6 @@ export class ListingService {
     const deleted = await this.prisma.listing.delete({
       where: { id },
     });
-
-    this.realtimeService.emitListingDeleted(id);
 
     return deleted;
   }

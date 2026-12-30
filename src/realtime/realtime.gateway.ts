@@ -55,12 +55,8 @@ export class RealtimeGateway
           this.logger.log(`Client ${client.id} joined user:${userId}`);
         }
       }
-
-      // Join feed room for everyone (including guests)
-      await client.join('room:feed');
     } catch (err) {
-      // Guest client or invalid token - still can join feed
-      await client.join('room:feed');
+      // Guest client or invalid token
     }
   }
 

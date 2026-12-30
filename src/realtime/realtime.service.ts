@@ -7,24 +7,7 @@ export class RealtimeService {
 
   constructor(private readonly gateway: RealtimeGateway) {}
 
-  // 1. Post Listing & 4. Feed
-  emitNewListing(listing: any) {
-    try {
-      this.gateway.server.emit('listing:created', listing);
-      this.gateway.server.to('room:feed').emit('feed:new_listing', listing);
-    } catch (err) {
-      this.logger.error('Failed to emit listing:created', err);
-    }
-  }
-
-  emitListingUpdated(listing: any) {
-    try {
-      this.gateway.server.emit('listing:updated', listing);
-    } catch (err) {
-      this.logger.error('Failed to emit listing:updated', err);
-    }
-  }
-
+  // 1. Listing Moderation Result (sent privately to listing author only)
   emitListingModerated(
     userId: string,
     data: {
@@ -36,25 +19,12 @@ export class RealtimeService {
   ) {
     try {
       this.gateway.server.to(`user:${userId}`).emit('listing:moderated', data);
-      this.gateway.server.emit('listing:status_changed', {
-        listingId: data.listingId,
-        status: data.status,
-      });
     } catch (err) {
       this.logger.error('Failed to emit listing:moderated', err);
     }
   }
 
-  emitListingDeleted(listingId: string) {
-    try {
-      this.gateway.server.emit('listing:deleted', { listingId });
-      this.gateway.server.to('room:feed').emit('listing:deleted', { listingId });
-    } catch (err) {
-      this.logger.error('Failed to emit listing:deleted', err);
-    }
-  }
-
-  // 2. Listing Interest
+  // 2. Listing Interest (sent to listing owner & active interest-modal viewers only)
   emitInterestUpdated(
     ownerId: string,
     data: {
@@ -65,20 +35,14 @@ export class RealtimeService {
     },
   ) {
     try {
-      // Send to listing owner
       this.gateway.server.to(`user:${ownerId}`).emit('listing:interest_updated', data);
-      // Broadcast to anyone looking at this listing or feed
-      this.gateway.server.emit('listing:interest_count_changed', {
-        listingId: data.listingId,
-        interestScore: data.interestScore,
-      });
       this.gateway.server.to(`listing:${data.listingId}`).emit('listing:interest_updated', data);
     } catch (err) {
       this.logger.error('Failed to emit listing:interest_updated', err);
     }
   }
 
-  // 2b. Listing Contact Request
+  // 2b. Listing Contact Request (sent to listing owner & active contact-request-modal viewers only)
   emitContactRequestUpdated(
     ownerId: string,
     data: {
@@ -92,10 +56,6 @@ export class RealtimeService {
       this.gateway.server
         .to(`user:${ownerId}`)
         .emit('listing:contact_request_updated', data);
-      this.gateway.server.emit('listing:contact_request_count_changed', {
-        listingId: data.listingId,
-        contactRequestCount: data.contactRequestCount,
-      });
       this.gateway.server
         .to(`listing:${data.listingId}`)
         .emit('listing:contact_request_updated', data);
@@ -167,15 +127,7 @@ export class RealtimeService {
     }
   }
 
-  // 6. Forum Posts & AI Moderation
-  emitNewForumPost(post: any) {
-    try {
-      this.gateway.server.emit('forum_post:created', post);
-    } catch (err) {
-      this.logger.error('Failed to emit forum_post:created', err);
-    }
-  }
-
+  // 6. Forum Post AI Moderation Result (sent privately to post author only)
   emitForumPostModerated(
     userId: string,
     data: {
@@ -187,20 +139,8 @@ export class RealtimeService {
   ) {
     try {
       this.gateway.server.to(`user:${userId}`).emit('forum_post:moderated', data);
-      this.gateway.server.emit('forum_post:status_changed', {
-        forumPostId: data.forumPostId,
-        status: data.status,
-      });
     } catch (err) {
       this.logger.error('Failed to emit forum_post:moderated', err);
-    }
-  }
-
-  emitForumPostDeleted(forumPostId: string) {
-    try {
-      this.gateway.server.emit('forum_post:deleted', { forumPostId });
-    } catch (err) {
-      this.logger.error('Failed to emit forum_post:deleted', err);
     }
   }
 

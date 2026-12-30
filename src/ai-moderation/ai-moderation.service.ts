@@ -285,13 +285,6 @@ export class AiModerationService {
       },
     });
 
-    this.realtimeService.emitNewListing(
-      sanitizeListingCreator({
-        ...listing,
-        status: ListingStatus.PUBLISHED,
-      }),
-    );
-
     await this.notificationService.createNotification({
       userId: listing.createdById,
       type: NotificationType.LISTING_APPROVED,
