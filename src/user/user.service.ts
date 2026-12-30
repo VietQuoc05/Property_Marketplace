@@ -6,6 +6,7 @@ import {
 import { AuthProvider, ListingStatus, Prisma, User } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { CompleteOnboardingDto } from './dto/complete-onboarding.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdatePrivacySettingsDto } from './dto/update-privacy-settings.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -309,6 +310,64 @@ export class UserService {
       user: updatedUser,
       eligibility: this.computeNameChangeStatus(now),
     };
+  }
+
+  async completePhoneOnboarding(userId: string, dto: CompleteOnboardingDto) {
+    const normalizedName = dto.fullName.trim().replace(/\s+/g, ' ');
+    if (normalizedName.length < 2 || normalizedName.length > 60) {
+      throw new BadRequestException('Họ và tên phải từ 2 đến 60 ký tự.');
+    }
+
+    const trimmedCityId = dto.cityId.trim();
+    if (!trimmedCityId) {
+      throw new BadRequestException('Vui lòng chọn khu vực sinh sống.');
+    }
+
+    const [user, city] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          id: true,
+          fullName: true,
+          cityId: true,
+          needsPhoneOnboarding: true,
+        },
+      }),
+      this.prisma.city.findUnique({
+        where: { id: trimmedCityId },
+        select: { id: true },
+      }),
+    ]);
+
+    if (!user) {
+      throw new NotFoundException('Không tìm thấy người dùng.');
+    }
+
+    if (!city) {
+      throw new BadRequestException('Khu vực sinh sống không hợp lệ.');
+    }
+
+    if (
+      !user.needsPhoneOnboarding &&
+      Boolean(user.fullName?.trim()) &&
+      Boolean(user.cityId)
+    ) {
+      throw new BadRequestException(
+        'Hồ sơ của bạn đã được hoàn tất trước đó.',
+      );
+    }
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        fullName: normalizedName,
+        cityId: city.id,
+        needsPhoneOnboarding: false,
+      },
+      omit: {
+        password: true,
+      },
+    });
   }
 
   async setPhone(id: string, phone: string) {

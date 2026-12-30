@@ -1,4 +1,4 @@
-import { IsString, Length, Matches } from 'class-validator';
+import { IsOptional, IsString, Length, Matches } from 'class-validator';
 
 export class RegisterDto {
   @IsString()
@@ -11,6 +11,7 @@ export class RegisterDto {
   @Length(8, 100)
   password!: string;
 
+  @IsOptional()
   @IsString()
-  fullName!: string;
+  fullName?: string;
 }

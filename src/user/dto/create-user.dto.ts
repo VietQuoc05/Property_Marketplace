@@ -35,4 +35,8 @@ export class CreateUserDto {
   @IsOptional()
   @IsBoolean()
   hideEmail?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  needsPhoneOnboarding?: boolean;
 }

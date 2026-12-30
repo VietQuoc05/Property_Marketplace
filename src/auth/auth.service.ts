@@ -11,6 +11,7 @@ import * as bcrypt from 'bcrypt';
 import { AuthProvider, User } from '@prisma/client';
 
 import { UserService } from '../user/user.service';
+import { NotificationService } from '../notification/notification.service';
 
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -28,21 +29,25 @@ export class AuthService {
   constructor(
     private readonly userService: UserService,
     private readonly jwtService: JwtService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   async register(dto: RegisterDto) {
     const existing = await this.userService.findByPhone(dto.phone);
 
     if (existing) {
-      throw new BadRequestException('Phone number already exists');
+      throw new BadRequestException('Số điện thoại này đã được đăng ký.');
     }
 
     const password = await bcrypt.hash(dto.password, 10);
+    const trimmedFullName = (dto.fullName || '').trim().replace(/\s+/g, ' ');
+    const needsPhoneOnboarding = trimmedFullName.length === 0;
 
     const user = await this.userService.create({
       phone: dto.phone,
       password,
-      fullName: dto.fullName,
+      fullName: trimmedFullName,
+      needsPhoneOnboarding,
     });
 
     const accessToken = await this.jwtService.signAsync({
@@ -51,11 +56,14 @@ export class AuthService {
 
     return {
       accessToken,
+      needsPhoneOnboarding: user.needsPhoneOnboarding,
       user: {
         id: user.id,
         phone: user.phone,
         fullName: user.fullName,
         avatarUrl: user.avatarUrl,
+        cityId: user.cityId,
+        needsPhoneOnboarding: user.needsPhoneOnboarding,
       },
     };
   }
@@ -79,12 +87,15 @@ export class AuthService {
 
     return {
       accessToken,
+      needsPhoneOnboarding: user.needsPhoneOnboarding,
       user: {
         id: user.id,
         phone: user.phone,
         email: user.email,
         fullName: user.fullName,
         avatarUrl: user.avatarUrl,
+        cityId: user.cityId,
+        needsPhoneOnboarding: user.needsPhoneOnboarding,
       },
     };
   }
@@ -96,6 +107,7 @@ export class AuthService {
     );
 
     let user: Omit<User, 'password'> | User | null = null;
+    let isFirstSocialLink = false;
 
     if (socialAccount) {
       user = socialAccount.user;
@@ -105,6 +117,7 @@ export class AuthService {
         });
       }
     } else {
+      isFirstSocialLink = true;
       if (profile.email) {
         user = await this.userService.findByEmail(profile.email);
       }
@@ -129,6 +142,12 @@ export class AuthService {
       );
     }
 
+    // Send a permanent one-time notification prompting the user to add their location
+    // right after registering/linking via Google or Facebook (if location isn't set yet)
+    if (isFirstSocialLink && !user.cityId) {
+      await this.notificationService.ensureLocationReminderOnce(user.id);
+    }
+
     const accessToken = await this.jwtService.signAsync({
       sub: user.id,
     });
@@ -145,6 +164,7 @@ export class AuthService {
         fullName: user.fullName,
         avatarUrl: user.avatarUrl,
         cityId: user.cityId,
+        needsPhoneOnboarding: user.needsPhoneOnboarding,
       },
     };
   }

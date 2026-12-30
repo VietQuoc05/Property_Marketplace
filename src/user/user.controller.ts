@@ -13,6 +13,7 @@ import {
 import { ListingStatus } from '@prisma/client';
 import { FileInterceptor } from '@nestjs/platform-express';
 
+import { CompleteOnboardingDto } from './dto/complete-onboarding.dto';
 import { SetPhoneDto } from './dto/set-phone.dto';
 import { UpdatePrivacySettingsDto } from './dto/update-privacy-settings.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -85,6 +86,15 @@ export class UserController {
   @UseGuards(JwtAuthGuard)
   updateMe(@CurrentUser() user: any, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(user.id, updateUserDto);
+  }
+
+  @Post('me/complete-onboarding')
+  @UseGuards(JwtAuthGuard)
+  completeOnboarding(
+    @CurrentUser() user: any,
+    @Body() dto: CompleteOnboardingDto,
+  ) {
+    return this.userService.completePhoneOnboarding(user.id, dto);
   }
 
   @Post('me/phone')

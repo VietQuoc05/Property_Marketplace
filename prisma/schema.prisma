@@ -95,6 +95,7 @@ enum NotificationType {
   LISTING_REJECTED
   FORUM_POST_APPROVED
   FORUM_POST_REJECTED
+  UPDATE_LOCATION_REMINDER
 }
 
 enum ProfessionalScoreEventType {
@@ -121,6 +122,8 @@ model User {
 
   hidePhone Boolean @default(false)
   hideEmail Boolean @default(false)
+
+  needsPhoneOnboarding Boolean @default(false)
 
   professionalScore Int @default(0)
 
@@ -505,14 +508,15 @@ model MessageAttachment {
 }
 
 model Notification {
-  id        String           @id @default(uuid())
-  userId    String
-  type      NotificationType
-  title     String
-  content   String
-  data      Json?
-  isRead    Boolean          @default(false)
-  createdAt DateTime         @default(now())
+  id          String           @id @default(uuid())
+  userId      String
+  type        NotificationType
+  title       String
+  content     String
+  data        Json?
+  isRead      Boolean          @default(false)
+  isDeletable Boolean          @default(true)
+  createdAt   DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

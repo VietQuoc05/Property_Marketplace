@@ -9,6 +9,7 @@ export interface CreateNotificationDto {
   title: string;
   content: string;
   data?: any;
+  isDeletable?: boolean;
 }
 
 @Injectable()
@@ -26,6 +27,7 @@ export class NotificationService {
         title: dto.title,
         content: dto.content,
         data: dto.data ?? undefined,
+        isDeletable: dto.isDeletable ?? true,
       },
     });
 
@@ -36,6 +38,37 @@ export class NotificationService {
     this.realtimeService.emitNewNotification(dto.userId, notification, unreadCount);
 
     return notification;
+  }
+
+  /**
+   * Sends a permanent, one-time-only notification reminding a social-linked user
+   * to fill in their living location (cityId). Cannot be deleted.
+   */
+  async ensureLocationReminderOnce(userId: string) {
+    const existing = await this.prisma.notification.findFirst({
+      where: {
+        userId,
+        type: NotificationType.UPDATE_LOCATION_REMINDER,
+      },
+      select: { id: true },
+    });
+
+    if (existing) {
+      return existing;
+    }
+
+    return this.createNotification({
+      userId,
+      type: NotificationType.UPDATE_LOCATION_REMINDER,
+      title: 'Bổ sung khu vực sinh sống 📍',
+      content:
+        'Hãy cập nhật Tỉnh/Thành phố sinh sống trong Hồ sơ cá nhân để Homers gợi ý bất động sản phù hợp nhất với bạn.',
+      data: {
+        actionUrl: '/profile?editLocation=1',
+        editLocation: true,
+      },
+      isDeletable: false,
+    });
   }
 
   async getMyNotifications(userId: string, filter?: string) {
@@ -278,6 +311,13 @@ export class NotificationService {
 
     if (notification.userId !== userId) {
       throw new ForbiddenException('Cannot delete notification of another user');
+    }
+
+    if (
+      notification.isDeletable === false ||
+      notification.type === NotificationType.UPDATE_LOCATION_REMINDER
+    ) {
+      throw new ForbiddenException('Thông báo hệ thống này không thể xóa.');
     }
 
     await this.prisma.notification.delete({
