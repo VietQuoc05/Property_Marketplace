@@ -1,10 +1,16 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { Prisma, ProfessionalScoreEventType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 
 @Injectable()
-export class GamificationService {
+export class GamificationService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(GamificationService.name);
 
   public static readonly DAILY_POST_REWARD = 1;
@@ -16,10 +22,39 @@ export class GamificationService {
   public static readonly VIOLATION_PENALTY = -1;
   public static readonly BAN_72H_PENALTY = -5;
 
+  // Monotonic Hacker News-style rankScore constants:
+  // rankScore = signed_ln(1 + |interactionScore|) * 4.0 + (createdAtEpochSec - 2024-01-01) / 43200
+  public static readonly RANK_EPOCH_BASE_SEC = 1704067200;
+  public static readonly RANK_TIME_WINDOW_SEC = 43200; // 12 hours = +1.0 base rank
+  public static readonly RANK_INTERACTION_WEIGHT = 4.0;
+  private static readonly SCORE_BATCH_FLUSH_INTERVAL_MS = 30_000;
+
+  private readonly dirtyListingIds = new Set<string>();
+  private readonly dirtyUserIds = new Set<string>();
+  private flushTimer: ReturnType<typeof setInterval> | null = null;
+  private isFlushing = false;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtimeService: RealtimeService,
   ) { }
+
+  onModuleInit() {
+    this.flushTimer = setInterval(() => {
+      void this.flushQueuedScoreSyncs();
+    }, GamificationService.SCORE_BATCH_FLUSH_INTERVAL_MS);
+    if (typeof (this.flushTimer as any)?.unref === 'function') {
+      (this.flushTimer as any).unref();
+    }
+  }
+
+  async onModuleDestroy() {
+    if (this.flushTimer) {
+      clearInterval(this.flushTimer);
+      this.flushTimer = null;
+    }
+    await this.flushQueuedScoreSyncs();
+  }
 
   /**
    * Formats date as YYYY-MM-DD in Vietnam timezone (Asia/Ho_Chi_Minh, UTC+7)
@@ -57,42 +92,150 @@ export class GamificationService {
   }
 
   /**
-   * Recomputes Listing.interactionScore for all listings created by a user:
-   * interactionScore = (interests * 2) + (contactRequests * 3) + user.professionalScore
+   * Queues a listing ID for coalesced batch score & rankScore flush (every 30s)
+   * so high-frequency saves / contact requests do not lock hot Listing rows on every request.
+   */
+  public enqueueListingScoreSync(listingId: string): void {
+    if (listingId) {
+      this.dirtyListingIds.add(listingId);
+    }
+  }
+
+  /**
+   * Queues a user ID so all of their listings have interactionScore & rankScore recomputed in the next 30s batch.
+   */
+  public enqueueUserListingsScoreSync(userId: string): void {
+    if (userId) {
+      this.dirtyUserIds.add(userId);
+    }
+  }
+
+  /**
+   * Flushes all queued listing & user score updates in a single bulk SQL statement.
+   * Executes 0 queries when idle.
+   */
+  public async flushQueuedScoreSyncs(): Promise<void> {
+    if (
+      this.isFlushing ||
+      (this.dirtyListingIds.size === 0 && this.dirtyUserIds.size === 0)
+    ) {
+      return;
+    }
+
+    this.isFlushing = true;
+    const listingIds = Array.from(this.dirtyListingIds);
+    const userIds = Array.from(this.dirtyUserIds);
+    this.dirtyListingIds.clear();
+    this.dirtyUserIds.clear();
+
+    try {
+      await this.prisma.$executeRaw`
+        WITH computed AS (
+          SELECT
+            l."id",
+            (
+              COALESCE((SELECT COUNT(*)::INTEGER FROM "ListingInterest" li WHERE li."listingId" = l."id"), 0) * 2
+              + COALESCE((SELECT COUNT(*)::INTEGER FROM "ListingContactRequest" cr WHERE cr."listingId" = l."id"), 0) * 3
+              + COALESCE((SELECT u."professionalScore" FROM "User" u WHERE u."id" = l."createdById"), 0)
+            ) AS new_score,
+            l."createdAt"
+          FROM "Listing" l
+          WHERE l."id" = ANY(${listingIds}::text[])
+             OR l."createdById" = ANY(${userIds}::text[])
+        )
+        UPDATE "Listing" target
+        SET
+          "interactionScore" = c.new_score,
+          "rankScore" = (
+            CASE
+              WHEN c.new_score >= 0 THEN LN(1.0 + c.new_score::DOUBLE PRECISION) * 4.0
+              ELSE -LN(1.0 + ABS(c.new_score::DOUBLE PRECISION)) * 4.0
+            END
+          ) + ((EXTRACT(EPOCH FROM c."createdAt") - 1704067200.0) / 43200.0)
+        FROM computed c
+        WHERE target."id" = c."id"
+      `;
+    } catch (err) {
+      // Re-queue on transient DB error so updates are not lost
+      for (const id of listingIds) this.dirtyListingIds.add(id);
+      for (const uid of userIds) this.dirtyUserIds.add(uid);
+      this.logger.warn(`Failed to flush batched rankScore updates: ${err}`);
+    } finally {
+      this.isFlushing = false;
+    }
+  }
+
+  /**
+   * Immediately recomputes Listing.interactionScore & rankScore for all listings created by a user.
    */
   async syncUserListingsInteractionScore(userId: string): Promise<void> {
     try {
       await this.prisma.$executeRaw`
-        UPDATE "Listing" l
-        SET "interactionScore" =
-          COALESCE((SELECT COUNT(*)::INTEGER FROM "ListingInterest" li WHERE li."listingId" = l."id"), 0) * 2
-          + COALESCE((SELECT COUNT(*)::INTEGER FROM "ListingContactRequest" cr WHERE cr."listingId" = l."id"), 0) * 3
-          + COALESCE((SELECT u."professionalScore" FROM "User" u WHERE u."id" = l."createdById"), 0)
-        WHERE l."createdById" = ${userId}
+        WITH computed AS (
+          SELECT
+            l."id",
+            (
+              COALESCE((SELECT COUNT(*)::INTEGER FROM "ListingInterest" li WHERE li."listingId" = l."id"), 0) * 2
+              + COALESCE((SELECT COUNT(*)::INTEGER FROM "ListingContactRequest" cr WHERE cr."listingId" = l."id"), 0) * 3
+              + COALESCE((SELECT u."professionalScore" FROM "User" u WHERE u."id" = l."createdById"), 0)
+            ) AS new_score,
+            l."createdAt"
+          FROM "Listing" l
+          WHERE l."createdById" = ${userId}
+        )
+        UPDATE "Listing" target
+        SET
+          "interactionScore" = c.new_score,
+          "rankScore" = (
+            CASE
+              WHEN c.new_score >= 0 THEN LN(1.0 + c.new_score::DOUBLE PRECISION) * 4.0
+              ELSE -LN(1.0 + ABS(c.new_score::DOUBLE PRECISION)) * 4.0
+            END
+          ) + ((EXTRACT(EPOCH FROM c."createdAt") - 1704067200.0) / 43200.0)
+        FROM computed c
+        WHERE target."id" = c."id"
       `;
     } catch (err) {
       this.logger.warn(
-        `Failed to sync interactionScore for user ${userId}: ${err}`,
+        `Failed to sync interactionScore/rankScore for user ${userId}: ${err}`,
       );
     }
   }
 
   /**
-   * Recomputes Listing.interactionScore for a single listing.
+   * Immediately recomputes Listing.interactionScore & rankScore for a single listing
+   * (used once at listing creation / AI approval so newly published listings enter the B-Tree index immediately).
    */
   async syncSingleListingInteractionScore(listingId: string): Promise<void> {
     try {
       await this.prisma.$executeRaw`
-        UPDATE "Listing" l
-        SET "interactionScore" =
-          COALESCE((SELECT COUNT(*)::INTEGER FROM "ListingInterest" li WHERE li."listingId" = l."id"), 0) * 2
-          + COALESCE((SELECT COUNT(*)::INTEGER FROM "ListingContactRequest" cr WHERE cr."listingId" = l."id"), 0) * 3
-          + COALESCE((SELECT u."professionalScore" FROM "User" u WHERE u."id" = l."createdById"), 0)
-        WHERE l."id" = ${listingId}
+        WITH computed AS (
+          SELECT
+            l."id",
+            (
+              COALESCE((SELECT COUNT(*)::INTEGER FROM "ListingInterest" li WHERE li."listingId" = l."id"), 0) * 2
+              + COALESCE((SELECT COUNT(*)::INTEGER FROM "ListingContactRequest" cr WHERE cr."listingId" = l."id"), 0) * 3
+              + COALESCE((SELECT u."professionalScore" FROM "User" u WHERE u."id" = l."createdById"), 0)
+            ) AS new_score,
+            l."createdAt"
+          FROM "Listing" l
+          WHERE l."id" = ${listingId}
+        )
+        UPDATE "Listing" target
+        SET
+          "interactionScore" = c.new_score,
+          "rankScore" = (
+            CASE
+              WHEN c.new_score >= 0 THEN LN(1.0 + c.new_score::DOUBLE PRECISION) * 4.0
+              ELSE -LN(1.0 + ABS(c.new_score::DOUBLE PRECISION)) * 4.0
+            END
+          ) + ((EXTRACT(EPOCH FROM c."createdAt") - 1704067200.0) / 43200.0)
+        FROM computed c
+        WHERE target."id" = c."id"
       `;
     } catch (err) {
       this.logger.warn(
-        `Failed to sync interactionScore for listing ${listingId}: ${err}`,
+        `Failed to sync interactionScore/rankScore for listing ${listingId}: ${err}`,
       );
     }
   }
@@ -212,7 +355,7 @@ export class GamificationService {
       });
 
       if (txResult.applied) {
-        await this.syncUserListingsInteractionScore(params.userId);
+        this.enqueueUserListingsScoreSync(params.userId);
 
         const dailyPostCount = Math.min(
           txResult.todayLogs.filter(
@@ -239,11 +382,11 @@ export class GamificationService {
           forumReplyCount * GamificationService.FORUM_REPLY_REWARD;
         const maxDailyPoints =
           GamificationService.DAILY_POST_MAX_PER_DAY *
-            GamificationService.DAILY_POST_REWARD +
+          GamificationService.DAILY_POST_REWARD +
           GamificationService.CONTACT_REPLY_MAX_PER_DAY *
-            GamificationService.CONTACT_REPLY_REWARD +
+          GamificationService.CONTACT_REPLY_REWARD +
           GamificationService.FORUM_REPLY_MAX_PER_DAY *
-            GamificationService.FORUM_REPLY_REWARD;
+          GamificationService.FORUM_REPLY_REWARD;
 
         let questProgress: {
           currentCount: number;
@@ -653,11 +796,11 @@ export class GamificationService {
       clampedForumReply * GamificationService.FORUM_REPLY_REWARD;
     const maxDailyPoints =
       GamificationService.DAILY_POST_MAX_PER_DAY *
-        GamificationService.DAILY_POST_REWARD +
+      GamificationService.DAILY_POST_REWARD +
       GamificationService.CONTACT_REPLY_MAX_PER_DAY *
-        GamificationService.CONTACT_REPLY_REWARD +
+      GamificationService.CONTACT_REPLY_REWARD +
       GamificationService.FORUM_REPLY_MAX_PER_DAY *
-        GamificationService.FORUM_REPLY_REWARD;
+      GamificationService.FORUM_REPLY_REWARD;
 
     const tier = this.getProfessionalTier(user.professionalScore);
 

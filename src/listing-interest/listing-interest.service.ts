@@ -83,9 +83,7 @@ export class ListingInterestService {
         data: { interestScore: { increment: 1 } },
         select: { interestScore: true },
       });
-      await this.gamificationService.syncSingleListingInteractionScore(
-        listingId,
-      );
+      this.gamificationService.enqueueListingScoreSync(listingId);
 
       const interestedUser = await this.prisma.user.findUnique({
         where: { id: userId },
@@ -175,7 +173,7 @@ export class ListingInterestService {
       data: { interestScore: { decrement: 1 } },
       select: { interestScore: true },
     });
-    await this.gamificationService.syncSingleListingInteractionScore(listingId);
+    this.gamificationService.enqueueListingScoreSync(listingId);
 
     const listing = await this.prisma.listing.findUnique({
       where: { id: listingId },

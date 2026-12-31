@@ -74,9 +74,7 @@ export class ListingContactRequestService {
           note: cleanedNote,
         },
       });
-      await this.gamificationService.syncSingleListingInteractionScore(
-        listingId,
-      );
+      this.gamificationService.enqueueListingScoreSync(listingId);
 
       const [contactRequestCount, requester] = await Promise.all([
         this.prisma.listingContactRequest.count({
@@ -186,7 +184,7 @@ export class ListingContactRequestService {
         },
       },
     });
-    await this.gamificationService.syncSingleListingInteractionScore(listingId);
+    this.gamificationService.enqueueListingScoreSync(listingId);
 
     const [contactRequestCount, listing] = await Promise.all([
       this.prisma.listingContactRequest.count({

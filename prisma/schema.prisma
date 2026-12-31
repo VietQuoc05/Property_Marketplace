@@ -291,6 +291,8 @@ model Listing {
 
   interactionScore Int @default(0)
 
+  rankScore Float @default(0)
+
   moderation ListingModeration?
 
   messages Message[]
